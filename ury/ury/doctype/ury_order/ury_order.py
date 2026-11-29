@@ -9,6 +9,7 @@ from frappe import _
 from frappe.model.document import Document
 from frappe.utils import cint, flt, get_datetime
 from erpnext.controllers.queries import item_query
+from ury.ury.api.checkout_loyalty import apply_checkout_points, lock_redemption_balance
 from ury.ury_pos.api import getBranch, getBranchRoom, getRoom, posOpening
 from ury.ury_pos.default_customer import get_default_customer_config, resolve_default_customer
 from ury.ury.api.ury_kot_generate import kot_execute
@@ -2688,12 +2689,23 @@ def _validate_additional_discount(additional_discount, pos_profile):
 
 # Method for URY POS
 @frappe.whitelist()
-def make_invoice(customer, payments, cashier, pos_profile, owner, additionalDiscount=None, table=None, invoice=None, submit_invoice=1):
+def make_invoice(customer, payments, cashier, pos_profile, owner, additionalDiscount=None, table=None, invoice=None, submit_invoice=1, loyalty_points=None):
     submit_invoice = frappe.utils.cint(submit_invoice) if submit_invoice is not None else 1
     additionalDiscount = _validate_additional_discount(additionalDiscount, pos_profile)
 
-    order_type =  invoice_name = frappe.get_value("POS Invoice",invoice , "order_type")
+    requested_invoice = invoice
+    if loyalty_points and invoice:
+        current = frappe.get_doc("POS Invoice", invoice, for_update=True)
+        current.check_permission("write" if current.docstatus == 0 else "read")
+        if current.docstatus == 1 and current.customer == customer and current.pos_profile == pos_profile and current.loyalty_points == cint(loyalty_points):
+            return {"name": current.name, "status": "Submitted"}
+    order_type = frappe.get_value("POS Invoice", invoice, "order_type")
     invoice = get_order_invoice(table, invoice, order_type, "Payments")
+    if loyalty_points is not None and (
+        not requested_invoice or invoice.name != requested_invoice or invoice.customer != customer
+        or invoice.pos_profile != pos_profile or invoice.docstatus != 0
+    ):
+        frappe.throw(_("The order changed. Reopen payment to refresh it."))
 
     if table:
         restaurant = get_restaurant_and_menu_name(table)
@@ -2725,13 +2737,20 @@ def make_invoice(customer, payments, cashier, pos_profile, owner, additionalDisc
         
     invoice.calculate_taxes_and_totals()
 
+    if loyalty_points is not None:
+        apply_checkout_points(invoice, loyalty_points)
+        if invoice.loyalty_points:
+            gross = invoice.grand_total if invoice.is_rounded_total_disabled() else invoice.rounded_total
+            covered = sum(flt(row["amount"]) for row in payments) + invoice.loyalty_amount / (invoice.conversion_rate or 1)
+            if flt(covered - gross, invoice.precision("grand_total")) < 0:
+                frappe.throw(_("The points and payment do not cover the invoice total."))
     invoice.set("payments", [])
 
     if invoice.custom_merged_pos_invoice:
         target = frappe.get_doc("POS Invoice", invoice.custom_merged_pos_invoice)
         target.calculate_taxes_and_totals()
         
-        doc_req = invoice.rounded_total
+        doc_req = invoice.rounded_total - flt(invoice.get("loyalty_amount")) / (invoice.get("conversion_rate") or 1)
         target_req = target.rounded_total
         
         target.set("payments", [])
@@ -2779,6 +2798,8 @@ def make_invoice(customer, payments, cashier, pos_profile, owner, additionalDisc
 
 
 def _submit_and_release_tables(invoice):
+    if cint(invoice.get("redeem_loyalty_points")) == 1 and cint(invoice.get("loyalty_points")) > 0:
+        lock_redemption_balance(invoice)
     try:
         invoice.submit()
     except Exception as e:
