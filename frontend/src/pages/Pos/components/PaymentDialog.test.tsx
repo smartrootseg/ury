@@ -15,6 +15,7 @@ vi.mock("../store/pos-store", () => ({
 vi.mock("@ury/core", () => ({
   formatCurrency: (amount: number) => `Rs. ${amount.toFixed(2)}`,
   call: {
+    get: vi.fn().mockResolvedValue({ message: null }),
     post: vi.fn().mockResolvedValue({}),
   },
 }));

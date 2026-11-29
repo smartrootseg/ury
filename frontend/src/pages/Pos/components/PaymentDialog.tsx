@@ -80,6 +80,25 @@ const PaymentDialog: React.FC<PaymentDialogProps> = ({
     .filter(Boolean);
   const paymentsTotal = payments.reduce((sum, p: any) => sum + p.amount, 0);
 
+  const [reward, setReward] = useState<{ available: number; unit_value: number; selected: number } | null>(null);
+  const [pointsInput, setPointsInput] = useState('');
+  const [rewardError, setRewardError] = useState(false);
+  useEffect(() => {
+    let current = true;
+    setReward(null);
+    setPointsInput('');
+    setRewardError(false);
+    call.get<{ message?: { available: number; unit_value: number; selected: number } }>(
+      'ury.ury.api.checkout_loyalty.get_checkout_rewards', { invoice }
+    ).then(({ message }) => {
+      if (current && message) {
+        setReward(message);
+        setPointsInput(message.selected ? String(message.selected) : '');
+      }
+    }).catch(() => { if (current) setRewardError(true); });
+    return () => { current = false; };
+  }, [invoice, customer]);
+
   // baseTotal represents the amount before any invoice-level discount (like pricing rule or manual discount)
   const baseTotal = grandTotal + (discountAmount || 0);
 
@@ -107,6 +126,13 @@ const PaymentDialog: React.FC<PaymentDialogProps> = ({
   const discountedTotal = Math.max(0, subtotal - totalDiscount);
   // If discount is applied, round up; else, round normally
   const finalTotal = appliedDiscount > 0 ? Math.ceil(discountedTotal) : Math.round(discountedTotal);
+  const points = Number(pointsInput);
+  const rewardValue = Math.round(points * (reward?.unit_value || 0) * 100) / 100;
+  const maxPoints = reward && reward.unit_value > 0
+    ? Math.min(reward.available, Math.floor((finalTotal + 0.000001) / reward.unit_value)) : 0;
+  const invalidPoints = !Number.isSafeInteger(points) || points < 0 || points > maxPoints;
+  const amountDue = Math.max(0, Math.round((finalTotal - rewardValue) * 100) / 100);
+
   const finalAdjustment = finalTotal - discountedTotal;
   const roundedFinalAdjustment = Math.round(finalAdjustment * 100) / 100;
   const showFinalAdjustment = Math.abs(roundedFinalAdjustment) > 0.001;
@@ -115,21 +141,21 @@ const PaymentDialog: React.FC<PaymentDialogProps> = ({
     const defaultPaymentModePresent=paymentModes.find((mode)=>mode===DEFAULT_PAYMENT_MODE)
     //only one payment mode should be present, then autofill the final amount, if not do not fill
     const otherPaymentModesNotEntered=Object.keys(paymentInputs).length<=1;
-    if(finalTotal && paymentModes && DEFAULT_PAYMENT_MODE && defaultPaymentModePresent && otherPaymentModesNotEntered){
+    if((amountDue > 0 || points > 0) && paymentModes && DEFAULT_PAYMENT_MODE && defaultPaymentModePresent && otherPaymentModesNotEntered){
       //check if default payment mode is present in paymentModes
       setPaymentInputs((prev)=>({ 
         ...prev,
-        [DEFAULT_PAYMENT_MODE]:String(finalTotal) 
+        [DEFAULT_PAYMENT_MODE]:String(amountDue) 
       }))
     }
-  },[finalTotal,paymentModes])
+  },[amountDue,paymentModes])
 
   // Helper to calculate remaining balance
   const getRemainingBalance = (currentId: string) => {
     const totalEntered = Object.entries(paymentInputs)
       .filter(([id]) => id !== currentId)
       .reduce((sum, [_, val]) => sum + (parseFloat(val) || 0), 0);
-    return Math.max(0, finalTotal - totalEntered);
+    return Math.max(0, amountDue - totalEntered);
   };
 
   // Handler for input focus to auto-fill remaining balance
@@ -143,6 +169,12 @@ const PaymentDialog: React.FC<PaymentDialogProps> = ({
       return inputs;
     });
   };
+
+  // ERPNext requires a payment-mode row even when rewards cover the whole bill.
+  const firstMode = paymentModes[0];
+  const settlementPayments = payments.length || !firstMode || amountDue > 0
+    ? payments : [{ mode_of_payment: typeof firstMode === 'string' ? firstMode : (firstMode as {id: string}).id, amount: 0 }];
+  const paymentDisabled = isProcessing || invalidPoints || !settlementPayments.length || paymentsTotal + 0.005 < amountDue;
 
   const handlePayment = async () => {
     setIsProcessing(true);
@@ -164,7 +196,8 @@ const PaymentDialog: React.FC<PaymentDialogProps> = ({
           customer,
           invoice,
           owner,
-          payments,
+          payments: settlementPayments,
+          ...(reward ? { loyalty_points: points } : {}),
           pos_profile: posProfile,
           table,
           submit_invoice: 0,
@@ -199,7 +232,8 @@ const PaymentDialog: React.FC<PaymentDialogProps> = ({
           customer,
           invoice,
           owner,
-          payments,
+          payments: settlementPayments,
+          ...(reward ? { loyalty_points: points } : {}),
           pos_profile: posProfile,
           table,
           submit_invoice: 1,
@@ -261,6 +295,19 @@ const PaymentDialog: React.FC<PaymentDialogProps> = ({
             </div>
           )}
 
+          {rewardError && <p role="status" className="mb-3 text-sm">{t('payment.loyalty_load_error')}</p>}
+          {reward && (reward.available > 0 || reward.selected > 0) && (
+            <div className="mb-5 space-y-2">
+              <h3 className="text-lg font-semibold">{t('payment.loyalty_title')}</h3>
+              <p className="text-sm">{t('payment.loyalty_balance', { points: reward.available })}</p>
+              <label className="flex items-center gap-3">
+                <span>{t('payment.points_to_redeem')}</span>
+                <Input type="number" min="0" max={maxPoints} step="1" placeholder="0"
+                  value={pointsInput} disabled={isProcessing} aria-invalid={invalidPoints}
+                  onChange={e => setPointsInput(e.target.value)} />
+              </label>
+            </div>
+          )}
           {/* Payment Methods Section - Split Payment */}
           <div className="space-y-4 mb-6">
             <h3 className="text-lg font-semibold">{t('payment.payment_methods')}</h3>
@@ -289,11 +336,11 @@ const PaymentDialog: React.FC<PaymentDialogProps> = ({
             <div className="flex justify-between mt-2 text-sm">
               <span className="font-medium">{t('payment.total_entered')}</span>
               <span className={'text-success font-semibold flex items-center gap-1'}>
-                {formatCurrency(paymentsTotal)} / {formatCurrency(finalTotal)}
-                {paymentsTotal > finalTotal && (
+                {formatCurrency(paymentsTotal)} / {formatCurrency(amountDue)}
+                {paymentsTotal > amountDue && (
                   <span className="text-warning font-semibold">
                     <Coins className="inline w-4 h-4 ml-1 text-warning" />
-                    <span className="text-warning font-bold ml-1">{formatCurrency(paymentsTotal - finalTotal)}</span>
+                    <span className="text-warning font-bold ml-1">{formatCurrency(paymentsTotal - amountDue)}</span>
                   </span>
                 )}
               </span>
@@ -339,11 +386,16 @@ const PaymentDialog: React.FC<PaymentDialogProps> = ({
                   <span>{roundedFinalAdjustment > 0 ? '+' : ''}{formatCurrency(roundedFinalAdjustment)}</span>
                 </div>
               )}
+              {points > 0 && !invalidPoints && (
+                <div className="flex justify-between text-green-700">
+                  <span>{t('payment.reward_value')}</span><span>−{formatCurrency(rewardValue)}</span>
+                </div>
+              )}
               {/* Final Total (Rounded) */}
               <div className="border-t pt-2">
                 <div className="flex justify-between font-semibold text-lg">
-                  <span>{t('payment.total')}</span>
-                  <span>{formatCurrency(finalTotal)}</span>
+                  <span>{points > 0 ? t('payment.amount_to_collect') : t('payment.total')}</span>
+                  <span>{formatCurrency(amountDue)}</span>
                 </div>
               </div>
             </div>
@@ -372,11 +424,11 @@ const PaymentDialog: React.FC<PaymentDialogProps> = ({
           {/* Payment Button */}
           <Button
             onClick={handlePayment}
-            disabled={isProcessing || payments.length === 0}
-            variant={isProcessing || payments.length === 0 ? "secondary" : "default"}
+            disabled={paymentDisabled}
+            variant={paymentDisabled ? "secondary" : "default"}
             className="w-full"
           >
-            {isProcessing ? t('payment.processing') : t('payment.pay_button', { amount: formatCurrency(paymentsTotal > 0 ? paymentsTotal : finalTotal) })}
+            {isProcessing ? t('payment.processing') : t('payment.pay_button', { amount: formatCurrency(paymentsTotal > 0 ? paymentsTotal : amountDue) })}
           </Button>
         </div>
       </DialogContent>

@@ -19,6 +19,7 @@ vi.mock("@ury/core", () => ({
   formatCurrency: (amount: number) => `Rs. ${amount.toFixed(2)}`,
   parseFrappeError: vi.fn((err: any, fallback: string) => err?.message || fallback),
   call: {
+    get: vi.fn().mockResolvedValue({ message: null }),
     post: vi.fn().mockResolvedValue({ ok: true }),
   },
 }));
@@ -69,6 +70,27 @@ describe("PaymentDialog", () => {
     );
     
     expect(screen.getByTestId("dialog-content")).toBeInTheDocument();
+  });
+
+  it("settles a 20 bill with ten points and ten cash, rejecting an excessive redemption", async () => {
+    vi.mocked(call.get).mockResolvedValueOnce({ message: { available: 10, unit_value: 1, selected: 0 } });
+    mockUsePOSStore.mockReturnValue({
+      paymentModes: ["Cash"], fetchPaymentModes: vi.fn(),
+      posProfile: { enable_payment_without_printing: 1 },
+    });
+    render(<PaymentDialog grandTotal={20} roundedTotal={20} invoice="TEST-20" customer="Guest"
+      posProfile="Test" table={null} cashier="cashier" owner="cashier" onClose={vi.fn()}
+      fetchOrders={vi.fn()} clearSelectedOrder={vi.fn()} />);
+    const points = await screen.findByLabelText("payment.points_to_redeem");
+    fireEvent.change(points, { target: { value: "11" } });
+    expect(screen.getByText(/payment.pay_button/)).toBeDisabled();
+    fireEvent.change(points, { target: { value: "10" } });
+    fireEvent.click(screen.getByRole("checkbox"));
+    fireEvent.click(screen.getByText(/payment.pay_button/));
+    await waitFor(() => expect(call.post).toHaveBeenCalledWith(
+      "ury.ury.doctype.ury_order.ury_order.make_invoice",
+      expect.objectContaining({ loyalty_points: 10, payments: [{mode_of_payment: "Cash", amount: 10}], submit_invoice: 1 })
+    ));
   });
 
   it("displays order summary with subtotal", () => {
