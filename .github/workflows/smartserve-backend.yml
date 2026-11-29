@@ -134,6 +134,7 @@ jobs:
               ury.ury.api.test_ury_dashboard
               ury.ury.api.test_ury_department_profitability
               ury.ury.api.test_ury_desk_link
+              ury.ury.class_overrides.test_pos_invoice_merge_log
               ury.ury.api.test_ury_fast_moving
               ury.ury.api.test_ury_feature_flags
               ury.ury.api.test_ury_fulfilment_posting_service
