@@ -73,7 +73,7 @@ def _closing_entry(user="cashier@ury.test", pos_profile="Profile-1"):
 			"pos_profile": pos_profile,
 			"period_start_date": "2026-09-01 00:00:00",
 			"period_end_date": "2026-09-01 23:59:59",
-			"pos_transactions": [],
+			"pos_invoices": [],
 		}
 	)
 
@@ -111,8 +111,8 @@ class TestPopulatePosTransactions(FrappeTestCase):
 		self.assertEqual(kwargs["filters"]["owner"], "cashier@ury.test")
 		self.assertNotIn("cashier", kwargs["filters"])
 
-		self.assertEqual(len(doc.pos_transactions), 1)
-		self.assertEqual(doc.pos_transactions[0]["pos_invoice"], "POSINV-1")
+		self.assertEqual(len(doc.pos_invoices), 1)
+		self.assertEqual(doc.pos_invoices[0]["pos_invoice"], "POSINV-1")
 
 	# -- 2. owner != doc.user is excluded, without raising ---------------
 
@@ -126,7 +126,7 @@ class TestPopulatePosTransactions(FrappeTestCase):
 		doc = _closing_entry(user="closer@ury.test")
 		self._run(doc, [])  # owner filter excludes the waiter's invoice upstream
 
-		self.assertEqual(doc.pos_transactions, [])
+		self.assertEqual(doc.pos_invoices, [])
 
 	def test_populate_never_raises_for_mismatched_ownership(self):
 		doc = _closing_entry(user="closer@ury.test")
@@ -143,7 +143,7 @@ class TestPopulatePosTransactions(FrappeTestCase):
 			doc,
 			[_invoice("POSINV-2", owner="cashier@ury.test", consolidated_invoice="SINV-1")],
 		)
-		self.assertEqual(doc.pos_transactions, [])
+		self.assertEqual(doc.pos_invoices, [])
 
 	# -- 4. invoice outside the period window is excluded ------------------
 
@@ -162,17 +162,17 @@ class TestPopulatePosTransactions(FrappeTestCase):
 				)
 			],
 		)
-		self.assertEqual(doc.pos_transactions, [])
+		self.assertEqual(doc.pos_invoices, [])
 
 	# -- pos_transactions already populated: never overwritten ------------
 
 	def test_existing_pos_transactions_is_not_overwritten(self):
 		doc = _closing_entry(user="cashier@ury.test")
-		doc.pos_transactions = [{"pos_invoice": "PRESET-1"}]
+		doc.pos_invoices = [{"pos_invoice": "PRESET-1"}]
 		with patch(f"{MODULE}.frappe.get_all") as get_all:
 			populate_pos_transactions(doc, "validate")
 		self.assertEqual(get_all.call_count, 0)
-		self.assertEqual(doc.pos_transactions, [{"pos_invoice": "PRESET-1"}])
+		self.assertEqual(doc.pos_invoices, [{"pos_invoice": "PRESET-1"}])
 
 
 class TestWastageClosingCheck(unittest.TestCase):
