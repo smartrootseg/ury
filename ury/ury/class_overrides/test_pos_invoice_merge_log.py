@@ -8,6 +8,7 @@ from frappe.tests.utils import FrappeTestCase
 from ury.ury.class_overrides.pos_invoice_merge_log import CustomPOSInvoiceMergeLog
 
 
+@patch("frappe.db.has_column", new=lambda doctype, field: True)
 class TestCustomPOSInvoiceMergeLog(FrappeTestCase):
 	def test_get_sales_closing_time_and_date_with_closing_entry(self):
 		orig_get_value = frappe.db.get_value
@@ -105,7 +106,8 @@ class TestCustomPOSInvoiceMergeLog(FrappeTestCase):
 
 		mock_sales_invoice = frappe._dict(
 			name="SINV-TEST-0001",
-			save=lambda: None,
+			flags=frappe._dict(),
+			save=lambda: self.assertTrue(mock_sales_invoice.flags.is_consolidated),
 			submit=lambda: None,
 		)
 
@@ -122,3 +124,21 @@ class TestCustomPOSInvoiceMergeLog(FrappeTestCase):
 			self.assertEqual(result.posting_date, date(2026, 10, 21))
 			self.assertEqual(result.posting_time, time(23, 0, 0))
 			self.assertEqual(merge_log.consolidated_invoice, "SINV-TEST-0001")
+
+	def test_credit_note_is_marked_as_consolidated_before_save(self):
+		credit_note = frappe._dict(
+			name="SINV-RETURN",
+			flags=frappe._dict(),
+			save=lambda: self.assertTrue(credit_note.flags.is_consolidated),
+			submit=lambda: None,
+		)
+		merge_log = CustomPOSInvoiceMergeLog({"doctype": "POS Invoice Merge Log"})
+		merge_log.get_sales_closing_time_and_date = lambda: (time(23), date(2026, 10, 21))
+		merge_log.get_new_sales_invoice = lambda: credit_note
+		merge_log.merge_pos_invoice_into = lambda invoice, data: invoice
+
+		result = merge_log.process_merging_into_credit_notes({"SINV-ORIGINAL": ["POS-RETURN"]})
+
+		self.assertEqual(credit_note.is_consolidated, 1)
+		self.assertEqual(credit_note.return_against, "SINV-ORIGINAL")
+		self.assertEqual(result, {"SINV-ORIGINAL": "SINV-RETURN"})
