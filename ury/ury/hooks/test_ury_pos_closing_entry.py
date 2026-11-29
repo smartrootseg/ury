@@ -23,9 +23,35 @@ from unittest.mock import patch
 import frappe
 from frappe.tests.utils import FrappeTestCase
 
-from ury.ury.hooks.ury_pos_closing_entry import populate_pos_transactions
+from ury.ury.hooks.ury_pos_closing_entry import calculate_closing_amount, populate_pos_transactions
 
 MODULE = "ury.ury.hooks.ury_pos_closing_entry"
+
+
+class TestMainCashierOnlyShift(FrappeTestCase):
+	def test_main_drawer_can_close_at_the_counted_balance(self):
+		doc = _closing_entry()
+		row = frappe._dict(closing_amount=543, expected_amount=543, custom_closing_amount=0)
+		doc.payment_reconciliation = [row]
+		with patch(f"{MODULE}.frappe.db.get_value", return_value=1), patch(
+			f"{MODULE}.frappe.db.exists", return_value=None
+		) as exists, patch(f"{MODULE}.frappe.get_all") as get_all:
+			calculate_closing_amount(doc, "validate")
+		self.assertEqual((row.closing_amount, row.difference), (543, 0))
+		for call in exists.call_args_list:
+			self.assertEqual(call.args[1]["pos_profile"], doc.pos_profile)
+			self.assertEqual(call.args[1]["user"], ["!=", doc.user])
+			self.assertEqual(call.args[1]["docstatus"], 1)
+		get_all.assert_not_called()
+
+	def test_sub_shift_still_requires_its_closing_entry(self):
+		doc = _closing_entry()
+		with patch(f"{MODULE}.frappe.db.get_value", return_value=1), patch(
+			f"{MODULE}.frappe.db.exists", return_value="SUB-OPEN-1"
+		), patch(f"{MODULE}.frappe.get_all", return_value=[]) as get_all:
+			with self.assertRaisesRegex(frappe.ValidationError, "No Sub POS Closing"):
+				calculate_closing_amount(doc, "validate")
+		self.assertIn(["pos_profile", "=", doc.pos_profile], get_all.call_args.kwargs["filters"])
 
 
 class _FakeClosingEntry(frappe._dict):
