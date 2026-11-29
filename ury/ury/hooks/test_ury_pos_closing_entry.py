@@ -23,9 +23,35 @@ from unittest.mock import patch
 import frappe
 from frappe.tests.utils import FrappeTestCase
 
-from ury.ury.hooks.ury_pos_closing_entry import populate_pos_transactions
+from ury.ury.hooks.ury_pos_closing_entry import calculate_closing_amount, populate_pos_transactions
 
 MODULE = "ury.ury.hooks.ury_pos_closing_entry"
+
+
+class TestMainCashierOnlyShift(FrappeTestCase):
+	def test_main_drawer_can_close_at_the_counted_balance(self):
+		doc = _closing_entry()
+		row = frappe._dict(closing_amount=543, expected_amount=543, custom_closing_amount=0)
+		doc.payment_reconciliation = [row]
+		with patch(f"{MODULE}.frappe.db.get_value", return_value=1), patch(
+			f"{MODULE}.frappe.db.exists", return_value=None
+		) as exists, patch(f"{MODULE}.frappe.get_all") as get_all:
+			calculate_closing_amount(doc, "validate")
+		self.assertEqual((row.closing_amount, row.difference), (543, 0))
+		for call in exists.call_args_list:
+			self.assertEqual(call.args[1]["pos_profile"], doc.pos_profile)
+			self.assertEqual(call.args[1]["user"], ["!=", doc.user])
+			self.assertEqual(call.args[1]["docstatus"], 1)
+		get_all.assert_not_called()
+
+	def test_sub_shift_still_requires_its_closing_entry(self):
+		doc = _closing_entry()
+		with patch(f"{MODULE}.frappe.db.get_value", return_value=1), patch(
+			f"{MODULE}.frappe.db.exists", return_value="SUB-OPEN-1"
+		), patch(f"{MODULE}.frappe.get_all", return_value=[]) as get_all:
+			with self.assertRaisesRegex(frappe.ValidationError, "No Sub POS Closing"):
+				calculate_closing_amount(doc, "validate")
+		self.assertIn(["pos_profile", "=", doc.pos_profile], get_all.call_args.kwargs["filters"])
 
 
 class _FakeClosingEntry(frappe._dict):
@@ -47,7 +73,7 @@ def _closing_entry(user="cashier@ury.test", pos_profile="Profile-1"):
 			"pos_profile": pos_profile,
 			"period_start_date": "2026-09-01 00:00:00",
 			"period_end_date": "2026-09-01 23:59:59",
-			"pos_transactions": [],
+			"pos_invoices": [],
 		}
 	)
 
@@ -85,8 +111,8 @@ class TestPopulatePosTransactions(FrappeTestCase):
 		self.assertEqual(kwargs["filters"]["owner"], "cashier@ury.test")
 		self.assertNotIn("cashier", kwargs["filters"])
 
-		self.assertEqual(len(doc.pos_transactions), 1)
-		self.assertEqual(doc.pos_transactions[0]["pos_invoice"], "POSINV-1")
+		self.assertEqual(len(doc.pos_invoices), 1)
+		self.assertEqual(doc.pos_invoices[0]["pos_invoice"], "POSINV-1")
 
 	# -- 2. owner != doc.user is excluded, without raising ---------------
 
@@ -100,7 +126,7 @@ class TestPopulatePosTransactions(FrappeTestCase):
 		doc = _closing_entry(user="closer@ury.test")
 		self._run(doc, [])  # owner filter excludes the waiter's invoice upstream
 
-		self.assertEqual(doc.pos_transactions, [])
+		self.assertEqual(doc.pos_invoices, [])
 
 	def test_populate_never_raises_for_mismatched_ownership(self):
 		doc = _closing_entry(user="closer@ury.test")
@@ -117,7 +143,7 @@ class TestPopulatePosTransactions(FrappeTestCase):
 			doc,
 			[_invoice("POSINV-2", owner="cashier@ury.test", consolidated_invoice="SINV-1")],
 		)
-		self.assertEqual(doc.pos_transactions, [])
+		self.assertEqual(doc.pos_invoices, [])
 
 	# -- 4. invoice outside the period window is excluded ------------------
 
@@ -136,17 +162,17 @@ class TestPopulatePosTransactions(FrappeTestCase):
 				)
 			],
 		)
-		self.assertEqual(doc.pos_transactions, [])
+		self.assertEqual(doc.pos_invoices, [])
 
 	# -- pos_transactions already populated: never overwritten ------------
 
 	def test_existing_pos_transactions_is_not_overwritten(self):
 		doc = _closing_entry(user="cashier@ury.test")
-		doc.pos_transactions = [{"pos_invoice": "PRESET-1"}]
+		doc.pos_invoices = [{"pos_invoice": "PRESET-1"}]
 		with patch(f"{MODULE}.frappe.get_all") as get_all:
 			populate_pos_transactions(doc, "validate")
 		self.assertEqual(get_all.call_count, 0)
-		self.assertEqual(doc.pos_transactions, [{"pos_invoice": "PRESET-1"}])
+		self.assertEqual(doc.pos_invoices, [{"pos_invoice": "PRESET-1"}])
 
 
 class TestWastageClosingCheck(unittest.TestCase):

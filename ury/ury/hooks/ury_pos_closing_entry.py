@@ -199,9 +199,31 @@ def sub_pos_close_check(doc,method):
 def calculate_closing_amount(doc, method):
     multiple_cashier = frappe.db.get_value("POS Profile",doc.pos_profile,"custom_enable_multiple_cashier")
     if multiple_cashier:  
+        # A profile may allow multiple cashiers even on a shift worked by
+        # the main cashier alone. In that case the register already supplies
+        # the complete drawer count, and there is no sub-drawer to add.
+        other_cashier = {
+            "pos_profile": doc.pos_profile,
+            "user": ["!=", doc.user],
+            "docstatus": 1,
+        }
+        if not frappe.db.exists("POS Opening Entry", {
+            **other_cashier, "period_start_date": ["between", [doc.period_start_date, doc.period_end_date]],
+        }) and not frappe.db.exists("POS Opening Entry", {
+            **other_cashier, "status": "Open", "period_start_date": ["<=", doc.period_end_date],
+        }) and not frappe.db.exists("Sub POS Closing", {
+            **other_cashier, "period_start_date": ["<=", doc.period_end_date],
+            "period_end_date": [">=", doc.period_start_date],
+        }):
+            for row in doc.payment_reconciliation:
+                if row.custom_closing_amount:
+                    row.closing_amount = row.custom_closing_amount
+                row.difference = row.closing_amount - row.expected_amount
+            return
         sub_pos_closing = frappe.get_all(
             "Sub POS Closing",
             filters=[
+                ["pos_profile", "=", doc.pos_profile],
                 ["posting_date", "<=", doc.posting_date],
                 ["period_start_date", ">=", doc.period_start_date],
                 ["docstatus", "=", 1]
