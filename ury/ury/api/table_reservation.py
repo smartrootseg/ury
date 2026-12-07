@@ -12,6 +12,7 @@ from frappe.utils import (
     get_time,
 )
 from datetime import datetime, timedelta, time
+from ury.ury.api.table_occupancy import publish_table_occupancy_updates
 from ury.ury.report.average_table_time.average_table_time import (
     get_branch_last_day_avg_time,
     get_branch_last_week_avg_time,
@@ -610,6 +611,7 @@ def sync_branch_table_occupancy(branch=None):
             return
 
         now = now_datetime()
+        released_tables = []
 
         for t in occupied_tables:
             table_name = t.name
@@ -667,6 +669,9 @@ def sync_branch_table_occupancy(branch=None):
                 },
                 update_modified=False
             )
+            released_tables.append(table_name)
+
+        publish_table_occupancy_updates(released_tables)
     except Exception as e:
         frappe.log_error(f"Error in sync_branch_table_occupancy: {str(e)}", "Table Sync Error")
 
@@ -768,6 +773,8 @@ def get_available_tables_for_reservation(branch=None, reserved_at=None, exclude_
     Filters out:
     1. Tables that are currently occupied where expected finish time exceeds the reservation time.
     2. Tables with another Confirmed/Active/Requested reservation overlapping the reservation window.
+    3. Tables marked disabled or belonging to a disabled room (blocked for new
+       selection; existing orders remain available through their direct workflow).
     (Excludes exclude_reservation so editing a reservation does not conflict with itself).
     """
     if not branch or not reserved_at:
@@ -787,6 +794,8 @@ def get_available_tables_for_reservation(branch=None, reserved_at=None, exclude_
             LEFT JOIN `tabURY Room` r ON t.restaurant_room = r.name
             WHERE (t.branch = %s OR r.branch = %s)
               AND (t.is_take_away = 0 OR t.is_take_away IS NULL)
+              AND (t.disabled = 0 OR t.disabled IS NULL)
+              AND (r.disabled = 0 OR r.disabled IS NULL)
             ORDER BY t.restaurant_room ASC, t.name ASC
             """,
             (branch, branch),
