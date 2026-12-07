@@ -9,8 +9,10 @@ goes is decided only by ``URY Printer Settings`` rows. A row takes part when
   row for takeaway orders.
 * Room rows (dine-in) or POS Profile rows (takeaway) get the full order.
 
-The POS Profile fields ``custom_reprint_kot_format``, ``custom_table_order_printer`` and
-``custom_parcel_order_printer`` are deprecated and not read here.
+When the applicable Room or POS Profile has no explicitly configured
+full-ticket reprint row, the original POS Profile printer and format
+still apply. Existing POS Profiles can therefore be upgraded without
+copying their printer settings onto shared rooms.
 """
 
 import copy
@@ -202,11 +204,28 @@ def _resolve_units(item_code, branch, company):
 
 
 def _full_ticket_rows(pos_invoice, takeaway):
-    """Room rows for dine-in, POS Profile rows for takeaway."""
-    if not takeaway:
-        room = frappe.db.get_value("URY Table", pos_invoice.restaurant_table, "restaurant_room")
-        return _reprint_rows(ROOM, [room]).get(room, [])
-    return _reprint_rows(POS_PROFILE, [pos_invoice.pos_profile]).get(pos_invoice.pos_profile, [])
+    """Use explicit routing, or retain the invoice's original POS Profile routing."""
+    if takeaway:
+        parenttype, parent = POS_PROFILE, pos_invoice.pos_profile
+    else:
+        parenttype = ROOM
+        parent = frappe.db.get_value("URY Table", pos_invoice.restaurant_table, "restaurant_room")
+
+    rows = _reprint_rows(parenttype, [parent]).get(parent, [])
+    if rows:
+        return rows
+
+    profile = frappe.get_cached_doc(POS_PROFILE, pos_invoice.pos_profile)
+    printer_field = (
+        "custom_table_order_printer"
+        if pos_invoice.get("order_type") == "Dine In"
+        else "custom_parcel_order_printer"
+    )
+    printer = profile.get(printer_field)
+    print_format = profile.get("custom_reprint_kot_format")
+    if printer and print_format:
+        return [frappe._dict(printer=printer, custom_kot_reprint_format=print_format)]
+    return []
 
 
 def _build_reprint_doc(pos_invoice, items, production_unit=None):

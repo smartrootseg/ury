@@ -12,7 +12,13 @@ from ury.ury.api.table_occupancy import (
 class TestTableOccupancy(IntegrationTestCase):
 	@patch("ury.ury.api.table_occupancy.frappe.publish_realtime")
 	@patch("ury.ury.api.table_occupancy.frappe.db.get_value")
-	def test_publishes_after_commit_with_frontend_payload(self, get_value, publish):
+	@patch("ury.ury.api.table_occupancy.frappe.get_all")
+	@patch("ury.ury.api.table_occupancy.frappe.get_doc")
+	@patch("ury.ury.api.table_occupancy.frappe.has_permission")
+	@patch("ury.ury.api.table_occupancy.get_user_branches")
+	def test_publishes_after_commit_only_to_authorized_users(
+		self, get_branches, has_permission, get_doc, get_all, get_value, publish
+	):
 		get_value.return_value = {
 			"name": "T1",
 			"occupied": 1,
@@ -23,13 +29,24 @@ class TestTableOccupancy(IntegrationTestCase):
 			"disabled": 0,
 		}
 
+		assigned = ["allowed@example.com", "other-branch@example.com", "no-read@example.com", "disabled@example.com"]
+		get_all.side_effect = [assigned, assigned[:-1]]
+		get_branches.side_effect = lambda user: ["Another Branch"] if user == "other-branch@example.com" else ["URY"]
+		has_permission.side_effect = lambda *args, user, **kwargs: user == "allowed@example.com"
+
 		publish_table_occupancy_update("T1")
 
 		publish.assert_called_once_with(
 			TABLE_OCCUPANCY_EVENT,
 			get_value.return_value,
+			user="allowed@example.com",
 			after_commit=True,
 		)
+		self.assertEqual(get_all.call_args_list, [
+			call("URY User", filters={"parent": "URY", "parenttype": "Branch", "parentfield": "user"}, pluck="user", distinct=True),
+			call("User", filters={"name": ["in", assigned], "enabled": 1}, pluck="name"),
+		])
+		get_doc.assert_called_once_with("URY Table", "T1")
 
 	@patch("ury.ury.api.table_occupancy.frappe.publish_realtime")
 	@patch("ury.ury.api.table_occupancy.frappe.db.get_value")
@@ -81,4 +98,4 @@ class TestTableOccupancy(IntegrationTestCase):
 				),
 			],
 		)
-		self.assertEqual(publish.call_count, 2)
+		publish.assert_not_called()  # No branch: never fall back to the site-wide room.

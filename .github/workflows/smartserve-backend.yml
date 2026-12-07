@@ -139,6 +139,8 @@ jobs:
               ury.ury.api.test_ury_feature_flags
               ury.ury.api.test_ury_fulfilment_posting_service
               ury.ury.api.test_ury_insight
+              ury.ury.api.test_ury_chef_ui
+              ury.ury.api.test_ury_production_plan_quantities
           - shard: 1
             modules: |
               ury.ury.api.test_ury_insight_rules
@@ -170,6 +172,10 @@ jobs:
               ury.ury.api.test_ury_sales_plan
               ury.ury.api.test_ury_sales_plan_commit
               ury.ury.api.test_ury_service_line
+              ury.ury.api.test_ury_kot_generate_on_create_posting
+              ury.ury.api.test_ury_posting_lazy_work_order
+              ury.ury.api.test_ury_settle_missing_intent
+              ury.ury.api.test_ury_supplier_purchase_order
           - shard: 2
             modules: |
               ury.ury.api.test_ury_stock_service
@@ -200,6 +206,11 @@ jobs:
               ury.ury.doctype.ury_order.test_ury_order
               ury.ury.doctype.ury_order_item.test_ury_order_item
               ury.ury.doctype.ury_ordering_device.test_ury_ordering_device
+              ury.ury.api.test_table_occupancy
+              ury.ury.class_overrides.test_pos_opening_check
+              ury.ury.doctype.ury_order.test_order_type_change
+              ury.ury.printing.test_bill_copies
+              ury.ury.printing.test_service
           - shard: 3
             modules: |
               ury.ury.doctype.ury_payment_terminal.test_ury_payment_terminal
@@ -232,6 +243,9 @@ jobs:
               ury.ury.services.test_yield_check_reminders
               ury.ury_pos.test_api
               ury.ury_pos.test_e2e_p0_p1_flow
+              ury.ury.tests.test_exclude_production_units_kot_print
+              ury.ury.tests.test_serve_takeaway_roles
+              ury.ury.utils.test_department_scope
 
     steps:
       - name: Checkout code

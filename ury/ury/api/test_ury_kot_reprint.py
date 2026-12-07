@@ -236,7 +236,9 @@ class TestReprintRouting(FrappeTestCase):
             f"{MODULE}._resolve_units", side_effect=lambda code, branch, company: units.get(code, [])
         ), patch(f"{MODULE}._reprint_rows", side_effect=fake_rows), patch(
             f"{MODULE}.frappe.db.get_value", return_value=room
-        ), patch(f"{MODULE}.print_kot", side_effect=fake_print), patch(f"{MODULE}.frappe.log_error"):
+        ), patch(f"{MODULE}.frappe.get_cached_doc", return_value=frappe._dict()), patch(
+            f"{MODULE}.print_kot", side_effect=fake_print
+        ), patch(f"{MODULE}.frappe.log_error"):
             result = reprint._reprint(invoice)
         return result, calls
 
@@ -338,6 +340,44 @@ class TestReprintRouting(FrappeTestCase):
         )
         self.assertEqual(len(calls), 1)
         self.assertEqual(result, PRINT_FAILED_MESSAGE)
+
+
+class TestExistingProfileReprintRouting(FrappeTestCase):
+    @patch(f"{MODULE}._reprint_rows", return_value={})
+    @patch(f"{MODULE}.frappe.db.get_value", return_value="Shared Room")
+    @patch(f"{MODULE}.frappe.get_cached_doc")
+    def test_shared_room_preserves_each_profiles_original_printer(self, get_profile, _get_room, _rows):
+        get_profile.side_effect = [
+            frappe._dict(custom_table_order_printer="Printer A", custom_reprint_kot_format="Format A"),
+            frappe._dict(custom_table_order_printer="Printer B", custom_reprint_kot_format="Format B"),
+        ]
+        invoices = [_routing_invoice([]), _routing_invoice([])]
+        invoices[0].pos_profile = "Profile A"
+        invoices[1].pos_profile = "Profile B"
+
+        rows = [reprint._full_ticket_rows(invoice, takeaway=False) for invoice in invoices]
+        self.assertEqual(
+            [[(row.printer, row.custom_kot_reprint_format) for row in profile_rows] for profile_rows in rows],
+            [[("Printer A", "Format A")], [("Printer B", "Format B")]],
+        )
+        self.assertEqual(
+            [call.args for call in get_profile.call_args_list],
+            [("POS Profile", "Profile A"), ("POS Profile", "Profile B")],
+        )
+
+    @patch(f"{MODULE}._reprint_rows", return_value={})
+    @patch(f"{MODULE}.frappe.get_cached_doc")
+    def test_takeaway_preserves_the_original_parcel_printer(self, get_profile, _rows):
+        get_profile.return_value = frappe._dict(
+            custom_table_order_printer="Room Printer",
+            custom_parcel_order_printer="Parcel Printer",
+            custom_reprint_kot_format="Legacy Format",
+        )
+        rows = reprint._full_ticket_rows(_routing_invoice([], restaurant_table=None), takeaway=True)
+        self.assertEqual(
+            [(row.printer, row.custom_kot_reprint_format) for row in rows],
+            [("Parcel Printer", "Legacy Format")],
+        )
 
 
 class TestReprintHelpers(FrappeTestCase):
