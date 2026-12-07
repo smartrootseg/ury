@@ -125,6 +125,11 @@ class TestAddCustomerItemsAppendOnly(unittest.TestCase):
         patcher.start()
         self.addCleanup(patcher.stop)
 
+        # Occupancy publishing has its own tests and reads a separate table row.
+        occupancy = patch(f"{MOD}.publish_table_occupancy_update")
+        occupancy.start()
+        self.addCleanup(occupancy.stop)
+
     def _session_doc(self, table="Table 7", invoice=None, source="QR Table"):
         session = MagicMock()
         session.table = table

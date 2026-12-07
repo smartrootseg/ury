@@ -58,6 +58,10 @@ class TestURYOrder(FrappeTestCase):
         patcher.start()
         self.addCleanup(patcher.stop)
 
+        occupancy = patch("ury.ury.doctype.ury_order.ury_order.publish_table_occupancy_updates")
+        occupancy.start()
+        self.addCleanup(occupancy.stop)
+
     @patch("ury.ury.doctype.ury_order.ury_order.get_order_invoice")
     @patch("ury.ury.doctype.ury_order.ury_order.frappe.has_permission")
     @patch("ury.ury.doctype.ury_order.ury_order.frappe.db.get_value")
@@ -1110,6 +1114,48 @@ class TestGetTableOrderContext(FrappeTestCase):
         ):
             return get_table_order_context("T1")
 
+    def test_reprint_kot_follows_profile_switch(self):
+        table_doc = self._table_doc()
+        invoice_doc = self._invoice_doc(waiter="captain@example.com")
+
+        enabled = self._run(
+            session_user="captain@example.com",
+            table_doc=table_doc,
+            invoice_doc=invoice_doc,
+            pos_profile=_make_pos_profile(custom_enable_kot_reprint=1),
+            user_roles=["URY Captain"],
+        )
+        self.assertTrue(enabled["permissions"]["reprint_kot"])
+
+        disabled = self._run(
+            session_user="captain@example.com",
+            table_doc=table_doc,
+            invoice_doc=invoice_doc,
+            pos_profile=_make_pos_profile(custom_enable_kot_reprint=0),
+            user_roles=["URY Captain"],
+        )
+        self.assertFalse(disabled["permissions"]["reprint_kot"])
+
+    def test_reprint_kot_allowed_for_billing_user_on_other_captains_order(self):
+        result = self._run(
+            session_user="cashier@example.com",
+            table_doc=self._table_doc(),
+            invoice_doc=self._invoice_doc(waiter="captain_b@example.com"),
+            pos_profile=_make_pos_profile(role_allowed_for_billing=["URY Cashier"], custom_enable_kot_reprint=1),
+            user_roles=["URY Cashier"],
+        )
+        self.assertTrue(result["permissions"]["reprint_kot"])
+
+    def test_reprint_kot_denied_for_other_captains_order_even_when_available(self):
+        result = self._run(
+            session_user="captain_a@example.com",
+            table_doc=self._table_doc(),
+            invoice_doc=self._invoice_doc(waiter="captain_b@example.com"),
+            pos_profile=_make_pos_profile(custom_enable_kot_reprint=1),
+            user_roles=["URY Captain"],
+        )
+        self.assertFalse(result["permissions"]["reprint_kot"])
+
     def test_free_table_no_order(self):
         """A free table has no owner to protect: view/modify default open."""
         table_doc = self._table_doc()
@@ -1696,6 +1742,7 @@ class TestTableTransfer(FrappeTestCase):
         self.assertIn("not permitted to transfer tables", str(context.exception))
         mock_merge_cluster.assert_not_called()
 
+    @patch("ury.ury.doctype.ury_order.ury_order.publish_table_occupancy_updates")
     @patch("ury.ury.doctype.ury_order.ury_order.change_table_in_kot")
     @patch("ury.ury.doctype.ury_order.ury_order.frappe.db.set_value")
     @patch("ury.ury.doctype.ury_order.ury_order._get_merge_cluster")
@@ -1710,8 +1757,10 @@ class TestTableTransfer(FrappeTestCase):
         mock_merge_cluster,
         mock_set_value,
         mock_change_kot,
+        mock_publish_occupancy,
     ):
-        current_table = MagicMock()
+        current_table = MagicMock(name="current_table")
+        current_table.name = "T1"
         current_table.branch = "Test Branch"
         new_table = MagicMock()
         new_table.branch = "Test Branch"
@@ -1745,6 +1794,7 @@ class TestTableTransfer(FrappeTestCase):
 
         self.assertEqual(pos_invoice.restaurant_table, "T2")
         pos_invoice.save.assert_called_once()
+        mock_publish_occupancy.assert_called_once_with(["T1", "T2"])
 
 
 class TestCaptainTransfer(FrappeTestCase):

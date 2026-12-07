@@ -350,6 +350,7 @@ doc_events = {
     },
     "Production Plan": {
         "before_cancel": "ury.ury.api.ury_production_plan_cancel_hooks.before_cancel",
+        "on_submit": "ury.ury.api.ury_sales_plan_production_plan.on_submit_generate_material_requests",
     },
 }
 
@@ -571,6 +572,7 @@ fixtures = [
                     "Production Plan-custom_ury_execution_heartbeat",
                     "Production Plan-custom_ury_execution_step",
                     "URY KOT Items-custom_ury_work_order",
+                    "Work Order-custom_ury_kot_item",
                     "URY Sales Plan-custom_ury_production_plan",
                     "POS Invoice-custom_restaurant_room",
                     "POS Invoice-column_break_gd1mq",
@@ -612,6 +614,7 @@ fixtures = [
                     "POS Profile-branch",
                     "POS Profile-printer_info",
                     "POS Profile-printer_settings",
+                    "POS Profile-custom_exclude_production_units_from_kot_print",
                     "POS Profile-qz_print",
                     "POS Profile-qz_host",
                     "POS Profile-section_break_tjhrm",
@@ -620,12 +623,14 @@ fixtures = [
                     "POS Profile-column_break_bvzw2",
                     "POS Profile-role_restricted_for_table_order",
                     "POS Profile-role_masked_for_amounts",
+                    "POS Profile-role_allowed_for_serve_takeaway",
                     "POS Profile-view_all_status",
                     "POS Profile-remove_items",
                     "POS Profile-custom_qty_reduction_allowed_order_types",
                     "POS Profile-restaurant_prefix",
                     "POS Profile-show_image",
                     "POS Profile-custom_daily_pos_close",
+                    "POS Profile-validate_outdated_pos_opening",
                     "POS Profile-custom_checklist_items",
                     "POS Profile-section_break_wp1tv",
                     "POS Profile-dependent_checklist",
@@ -677,6 +682,8 @@ fixtures = [
                     "POS Profile-custom_notify_kot_delay",
                     "POS Profile-custom_recipients",
                     "URY Printer Settings-custom_block_takeaway_kot",
+                    "URY Printer Settings-custom_kot_reprint",
+                    "URY Printer Settings-custom_kot_reprint_format",
                     "URY Printer Settings-custom_waiter_print",
                     "URY Printer Settings-custom_waiter_print_format",
                     "POS Opening Entry-custom_ury_last_invoice",
@@ -736,6 +743,9 @@ fixtures = [
                     "POS Profile-custom_section_break_bmczy",
                     "POS Profile-custom_ury_pos_configurations",
                     "POS Profile-custom_disable_print_status_tracking",
+                    "POS Profile-custom_disable_cart_kot_status",
+                    "POS Profile-custom_enable_multiple_prints",
+                    "POS Profile-custom_print_count",
                     "Network Printer Settings-custom_printer_queue_name"
                 },
             ]

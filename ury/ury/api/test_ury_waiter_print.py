@@ -454,17 +454,23 @@ class TestURYWaiterPrint(FrappeTestCase):
 			"T-01",
 		)
 
-	@patch("ury.ury.api.ury_kot_reprint.print_by_server")
-	def test_kot_reprint_does_not_call_waiter_print(self, mock_print_by_server):
+	@patch("ury.ury.api.ury_waiter_print.print_by_server")
+	@patch("ury.ury.api.ury_kot_reprint.frappe.get_doc")
+	def test_kot_reprint_does_not_call_waiter_print(self, mock_get_doc, mock_waiter_print):
 		from ury.ury.api.ury_kot_reprint import print_kot
 
-		print_kot("Reprint Printer", "INV-001", "Reprint Format")
-		mock_print_by_server.assert_called_once_with(
-			"POS Invoice",
-			"INV-001",
-			"Reprint Printer",
-			"Reprint Format",
-		)
+		printer = mock_get_doc.return_value
+		printer.print_doc.return_value = {"status": "Success"}
+
+		self.assertTrue(print_kot("Reprint Printer", "INV-001", "Reprint Format"))
+		mock_get_doc.assert_called_once_with("Network Printer Settings", "Reprint Printer")
+		printer.print_doc.assert_called_once()
+		job = printer.print_doc.call_args.kwargs
+		self.assertEqual(job["doctype"], "POS Invoice")
+		self.assertEqual(job["name"], "INV-001")
+		self.assertEqual(job["print_format"], "Reprint Format")
+		self.assertEqual(job["job_type"], "KOT_REPRINT")
+		mock_waiter_print.assert_not_called()
 
 	def test_waiter_format_excludes_pricing_sections(self):
 		if not frappe.db.exists("Print Format", WAITER_PRINT_FORMAT):
