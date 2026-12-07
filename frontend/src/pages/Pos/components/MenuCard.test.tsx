@@ -14,6 +14,7 @@ vi.mock('../lib/availability-api', async () => {
 
 vi.mock('@ury/core', () => ({
   formatCurrency: (amount: number) => `Rs. ${amount}`,
+  getRealtimeSocket: vi.fn(async () => ({ on: vi.fn(), off: vi.fn() })),
 }));
 
 import MenuCard from './MenuCard';

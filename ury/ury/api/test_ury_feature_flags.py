@@ -198,8 +198,32 @@ class TestFulfilmentVerificationGate(FrappeTestCase):
         self._run(self._posted())
 
     def test_missing_intent_blocks_submit(self):
-        with self.assertRaises(frappe.ValidationError):
-            self._run(None)
+        from ury.ury.api import ury_feature_flags as flags
+        from ury.ury.api import ury_fulfilment_posting_service as posting
+
+        execution = frappe.get_doc({
+            "doctype": flags.ITEM_EXECUTION_DOCTYPE,
+            "name": "EXEC-1",
+            "state": "READY",
+        })
+        with (
+            patch.object(flags.frappe, "get_doc", return_value=execution) as get_doc,
+            patch.object(flags.frappe, "log_error") as log_error,
+            patch.object(
+                posting,
+                "create_or_get_posting_intent_for_ready",
+                side_effect=frappe.ValidationError("No reservation for line"),
+            ) as create_intent,
+        ):
+            with self.assertRaisesRegex(
+                frappe.ValidationError,
+                r"Production posting is missing for item BURGER on KOT KOT-001\..*No reservation for line",
+            ):
+                self._run(None)
+
+        get_doc.assert_called_once_with(flags.ITEM_EXECUTION_DOCTYPE, "EXEC-1")
+        create_intent.assert_called_once_with(execution)
+        log_error.assert_called_once()
 
     def test_stale_revision_blocks_submit(self):
         """A re-fired item whose new READY transition never created an intent

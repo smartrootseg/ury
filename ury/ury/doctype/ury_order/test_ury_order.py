@@ -58,6 +58,10 @@ class TestURYOrder(FrappeTestCase):
         patcher.start()
         self.addCleanup(patcher.stop)
 
+        occupancy = patch("ury.ury.doctype.ury_order.ury_order.publish_table_occupancy_updates")
+        occupancy.start()
+        self.addCleanup(occupancy.stop)
+
     @patch("ury.ury.doctype.ury_order.ury_order.get_order_invoice")
     @patch("ury.ury.doctype.ury_order.ury_order.frappe.has_permission")
     @patch("ury.ury.doctype.ury_order.ury_order.frappe.db.get_value")
@@ -1738,6 +1742,7 @@ class TestTableTransfer(FrappeTestCase):
         self.assertIn("not permitted to transfer tables", str(context.exception))
         mock_merge_cluster.assert_not_called()
 
+    @patch("ury.ury.doctype.ury_order.ury_order.publish_table_occupancy_updates")
     @patch("ury.ury.doctype.ury_order.ury_order.change_table_in_kot")
     @patch("ury.ury.doctype.ury_order.ury_order.frappe.db.set_value")
     @patch("ury.ury.doctype.ury_order.ury_order._get_merge_cluster")
@@ -1752,8 +1757,10 @@ class TestTableTransfer(FrappeTestCase):
         mock_merge_cluster,
         mock_set_value,
         mock_change_kot,
+        mock_publish_occupancy,
     ):
-        current_table = MagicMock()
+        current_table = MagicMock(name="current_table")
+        current_table.name = "T1"
         current_table.branch = "Test Branch"
         new_table = MagicMock()
         new_table.branch = "Test Branch"
@@ -1787,6 +1794,7 @@ class TestTableTransfer(FrappeTestCase):
 
         self.assertEqual(pos_invoice.restaurant_table, "T2")
         pos_invoice.save.assert_called_once()
+        mock_publish_occupancy.assert_called_once_with(["T1", "T2"])
 
 
 class TestCaptainTransfer(FrappeTestCase):
