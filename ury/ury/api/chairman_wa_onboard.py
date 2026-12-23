@@ -12,7 +12,7 @@ from ury.ury.api import chairman_wa_identity as ident
 ENABLED_KEY = "ury_whatsapp_enabled"
 BUSINESS_NUMBER_KEY = "ury_whatsapp_business_number"
 CONSENT_TEXT = (
-	"I agree that URY may send my daily brief summaries and answers to this WhatsApp number. "
+	"I agree that SmartServe may send my daily brief summaries and answers to this WhatsApp number. "
 	"Only figures my account can already see are shared. I can send STOP or unlink here at any time."
 )
 START_RATE_LIMIT = 5  # per minute per user

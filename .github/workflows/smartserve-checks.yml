@@ -50,6 +50,12 @@ jobs:
           mkdir -p ../../sites
           printf '%s\n' '{"webserver_port":8000}' > ../../sites/common_site_config.json
           yarn build
+      - name: Verify the deployed Brief bundle
+        run: |
+          npm --prefix brief_app ci --no-audit --no-fund
+          npm --prefix brief_app run build
+          git diff --exit-code -- ury/public/brief/dist
+          node --test ury/www/brief_app/sw.test.mjs
       - name: Install browser
         working-directory: pos
         run: yarn playwright install --with-deps chromium

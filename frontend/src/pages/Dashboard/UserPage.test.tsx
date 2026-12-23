@@ -79,18 +79,18 @@ describe("UserPage", () => {
     });
   });
 
-  it("displays user email and the primary URY role badge", async () => {
+  it("displays user email and the primary SmartServe role badge", async () => {
     vi.mocked(dashboardService.getModuleRecords).mockResolvedValue(users);
 
     render(<UserPage />);
     await waitFor(() => {
       expect(screen.getByText("user@ury.test")).toBeInTheDocument();
-      expect(screen.getByText("URY Admin")).toBeInTheDocument();
-      expect(screen.queryByText("URY Manager")).not.toBeInTheDocument();
+      expect(screen.getByText("SmartServe Admin")).toBeInTheDocument();
+      expect(screen.queryByText("SmartServe Manager")).not.toBeInTheDocument();
     });
   });
 
-  it("renders multi-select role dropdown including URY Admin when opening Add User drawer", async () => {
+  it("renders multi-select role dropdown including SmartServe Admin when opening Add User drawer", async () => {
     vi.mocked(dashboardService.getModuleRecords).mockResolvedValue([]);
 
     render(<UserPage />);
@@ -104,19 +104,28 @@ describe("UserPage", () => {
 
     await waitFor(() => {
       expect(screen.getByText("Roles / Access Level")).toBeInTheDocument();
-      expect(screen.getByText("URY Cashier")).toBeInTheDocument();
+      expect(screen.getByText("SmartServe Cashier")).toBeInTheDocument();
     });
 
     // Click the MultiSelect dropdown trigger
-    const selectTrigger = screen.getByText("URY Cashier").closest("div");
+    const selectTrigger = screen.getByText("SmartServe Cashier").closest("div");
     if (selectTrigger) {
       fireEvent.click(selectTrigger);
     }
 
     await waitFor(() => {
-      expect(screen.getByText("URY Admin")).toBeInTheDocument();
-      expect(screen.getByText("URY Manager")).toBeInTheDocument();
-      expect(screen.getByText("URY Captain")).toBeInTheDocument();
+      expect(screen.getByText("SmartServe Admin")).toBeInTheDocument();
+      expect(screen.getByText("SmartServe Manager")).toBeInTheDocument();
+      expect(screen.getByText("SmartServe Captain")).toBeInTheDocument();
     });
+
+    fireEvent.click(screen.getByText("SmartServe Captain"));
+    const form = screen.getByRole("button", { name: "Create User" }).closest("form")!;
+    fireEvent.change(form.querySelector('input[type="email"]')!, { target: { value: "new@ury.test" } });
+    fireEvent.submit(form);
+
+    await waitFor(() => expect(call).toHaveBeenCalledWith('frappe.client.insert', {
+      doc: expect.objectContaining({ roles: [{ role: 'URY Cashier' }, { role: 'URY Captain' }] }),
+    }));
   });
 });

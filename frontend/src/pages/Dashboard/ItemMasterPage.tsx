@@ -1361,7 +1361,7 @@ export const ItemMasterPage: React.FC = () => {
         open={isDeleteDialogOpen}
         onOpenChange={setIsDeleteDialogOpen}
         title={__('Delete Item')}
-        description={__('Are you sure you want to permanently delete "{0}" ({1})? This will delete the item from ERPNext and URY.', [(itemToDelete?.item_name || itemToDelete?.name) ?? "", (itemToDelete?.item_code || itemToDelete?.name) ?? ""])}
+        description={__('Are you sure you want to permanently delete "{0}" ({1})? This will delete the item from ERPNext and SmartServe.', [(itemToDelete?.item_name || itemToDelete?.name) ?? "", (itemToDelete?.item_code || itemToDelete?.name) ?? ""])}
         confirmLabel={__('Delete Item')}
         confirmVariant="danger"
         isSubmitting={deleting}

@@ -473,7 +473,7 @@ def cancel_partial(kot, item_states, actor=None, reason=None, manager_confirmed_
 			ITEM_LEVEL_STATE_REQUIRED,
 			_(
 				"cancel_partial requires item_states describing per-item "
-				"execution state, which URY KOT Execution does not yet track "
+				"execution state, which SmartServe KOT Execution does not yet track "
 				"(KOT-level only, per V3-53's documented scope decision); "
 				"partial cancellation cannot be safely applied for KOT {0}"
 			).format(kot),
@@ -483,7 +483,7 @@ def cancel_partial(kot, item_states, actor=None, reason=None, manager_confirmed_
 		ITEM_LEVEL_STATE_REQUIRED,
 		_(
 			"Partial cancellation for KOT {0} requires item-level execution "
-			"state, which does not exist yet (URY KOT Execution is KOT-level "
+			"state, which does not exist yet (SmartServe KOT Execution is KOT-level "
 			"only, per V3-53's documented scope decision). Failing closed "
 			"rather than guessing or applying an all-or-nothing cancellation "
 			"across mixed started/not-started items."
@@ -677,7 +677,7 @@ def resolve_cancellation_disposition(kot, item_row_name, disposition, qty, actor
 		result["disposition"] = DISPOSITION_WASTED
 		result["wastage_record"] = wastage_doc.name
 		result["note"] = (
-			"Draft URY Wastage {0} created (status=Draft, does not "
+			"Draft SmartServe Wastage {0} created (status=Draft, does not "
 			"reduce any entitlement until separately approved via "
 			"ury_wastage.approve_wastage, per that module's own documented "
 			"Draft-vs-Authorized semantics)."

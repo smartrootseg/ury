@@ -544,7 +544,7 @@ def get_custom_fields():
 				"fieldtype": "Data",
 				"insert_after": "printer_name",
 				"label": "Printer Queue Name",
-				"description": "CUPS queue name for this printer. Used by URY Print Job and printer health matching.",
+				"description": "CUPS queue name for this printer. Used by SmartServe Print Job and printer health matching.",
 				"translatable": 0,
 			}
 		],
@@ -569,7 +569,7 @@ def get_custom_fields():
 			{
 				"fieldname": "custom_ury_posting_intent",
 				"fieldtype": "Data",
-				"label": "URY Posting Intent",
+				"label": "SmartServe Posting Intent",
 				"insert_after": "remarks",
 				"read_only": 1,
 				"search_index": 1,
@@ -578,7 +578,7 @@ def get_custom_fields():
 			{
 				"fieldname": "custom_ury_batch_request",
 				"fieldtype": "Data",
-				"label": "URY Batch Request",
+				"label": "SmartServe Batch Request",
 				"description": "Idempotency key for a Start Batch/Receive Batch request posted by ury_batch_manufacture_service.py. Indexed for exact-match FOR UPDATE dedupe lookups, same pattern as custom_ury_posting_intent.",
 				"insert_after": "custom_ury_posting_intent",
 				"read_only": 1,
@@ -594,7 +594,7 @@ def get_custom_fields():
 			{
 				"fieldname": "custom_ury_section",
 				"fieldtype": "Section Break",
-				"label": "URY",
+				"label": "SmartServe",
 				"insert_after": "company",
 				"collapsible": 1,
 			},
@@ -602,8 +602,8 @@ def get_custom_fields():
 				"fieldname": "custom_ury_sales_plan",
 				"fieldtype": "Link",
 				"options": "URY Sales Plan",
-				"label": "URY Sales Plan",
-				"description": "Reverse link to the URY Sales Plan this Production Plan was created from. Source of truth for open-or-create.",
+				"label": "SmartServe Sales Plan",
+				"description": "Reverse link to the SmartServe Sales Plan this Production Plan was created from. Source of truth for open-or-create.",
 				"insert_after": "custom_ury_section",
 				"read_only": 1,
 				"allow_on_submit": 1,
@@ -613,7 +613,7 @@ def get_custom_fields():
 				"fieldname": "custom_ury_department",
 				"fieldtype": "Link",
 				"options": "URY Production Department",
-				"label": "URY Production Department",
+				"label": "SmartServe Production Department",
 				"description": "The plan's one department (Wave 0 / one-Production-Plan-per-department).",
 				"insert_after": "custom_ury_sales_plan",
 				"read_only": 1,
@@ -627,7 +627,7 @@ def get_custom_fields():
 				"fieldname": "custom_ury_department_warehouse",
 				"fieldtype": "Link",
 				"options": "Warehouse",
-				"label": "URY Department Warehouse",
+				"label": "SmartServe Department Warehouse",
 				"description": "The plan's one Department Warehouse. Source and target for the Store-to-Department transfer, and the fg_warehouse for this plan's Work Orders (D13).",
 				"insert_after": "custom_ury_column_break",
 				"read_only": 1,
@@ -636,7 +636,7 @@ def get_custom_fields():
 				"fieldname": "custom_ury_production_state",
 				"fieldtype": "Select",
 				"options": "\nAwaiting Materials\nReady for Production\nProcessing\nProduction Completed\nProduction Failed",
-				"label": "URY Production State",
+				"label": "SmartServe Production State",
 				"description": "How far this department's execution has got. Distinct from whether the plan is still current against its Sales Plan snapshot (D12).",
 				"insert_after": "custom_ury_department_warehouse",
 				"read_only": 1,
@@ -644,7 +644,7 @@ def get_custom_fields():
 			{
 				"fieldname": "custom_ury_production_started_at",
 				"fieldtype": "Datetime",
-				"label": "URY Production Started At",
+				"label": "SmartServe Production Started At",
 				"description": "When the current or most recent Prepare Production attempt started.",
 				"insert_after": "custom_ury_production_state",
 				"read_only": 1,
@@ -654,7 +654,7 @@ def get_custom_fields():
 			{
 				"fieldname": "custom_ury_tab",
 				"fieldtype": "Tab Break",
-				"label": "URY",
+				"label": "SmartServe",
 				"insert_after": "amended_from",
 			},
 			{
@@ -681,7 +681,7 @@ def get_custom_fields():
 			{
 				"fieldname": "custom_ury_production_result",
 				"fieldtype": "Long Text",
-				"label": "URY Production Result",
+				"label": "SmartServe Production Result",
 				"description": "JSON: blockers, generated documents, and timings from the most recent Prepare Production attempt.",
 				"insert_after": "custom_ury_result_section",
 				"read_only": 1,
@@ -695,7 +695,7 @@ def get_custom_fields():
 			{
 				"fieldname": "custom_ury_execution_job_id",
 				"fieldtype": "Data",
-				"label": "URY Execution Job ID",
+				"label": "SmartServe Execution Job ID",
 				"description": "The background (RQ) job handle for the current or most recent execution attempt (D17).",
 				"insert_after": "custom_ury_execution_section",
 				"read_only": 1,
@@ -703,7 +703,7 @@ def get_custom_fields():
 			{
 				"fieldname": "custom_ury_execution_attempt",
 				"fieldtype": "Int",
-				"label": "URY Execution Attempt",
+				"label": "SmartServe Execution Attempt",
 				"description": "Incremented per execution attempt; written onto the documents that attempt generates (D17).",
 				"insert_after": "custom_ury_execution_job_id",
 				"read_only": 1,
@@ -716,7 +716,7 @@ def get_custom_fields():
 			{
 				"fieldname": "custom_ury_execution_heartbeat",
 				"fieldtype": "Datetime",
-				"label": "URY Execution Heartbeat",
+				"label": "SmartServe Execution Heartbeat",
 				"description": "Updated by the running job as it progresses. Used with production_job_stale_minutes to decide whether an attempt is recoverable (D17).",
 				"insert_after": "custom_ury_execution_column",
 				"read_only": 1,
@@ -724,7 +724,7 @@ def get_custom_fields():
 			{
 				"fieldname": "custom_ury_execution_step",
 				"fieldtype": "Data",
-				"label": "URY Execution Step",
+				"label": "SmartServe Execution Step",
 				"description": "The current step of the running or most recent execution attempt, for the UI and for diagnosis (D17).",
 				"insert_after": "custom_ury_execution_heartbeat",
 				"read_only": 1,
@@ -735,7 +735,7 @@ def get_custom_fields():
 			{
 				"fieldname": "custom_ury_no_work_order",
 				"fieldtype": "Check",
-				"label": "URY No Work Order",
+				"label": "SmartServe No Work Order",
 				"description": (
 					"Advisory marker for a MADE_TO_ORDER row's own target: this row exists so "
 					"ERPNext's mandatory po_items constraint is satisfied, but must never get a "

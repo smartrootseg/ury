@@ -20,6 +20,9 @@ def ensure_default():
 	except Exception:
 		frappe.log_error(title="URY Brief: could not set chat agent")
 	_fill_empty_settings()
+	if frappe.db.exists("DocType", "HUF App") and frappe.get_meta("HUF App").has_field("title"):
+		if frappe.db.get_value("HUF App", "brief", "title") == "URY Brief":
+			frappe.db.set_value("HUF App", "brief", "title", "SmartServe Brief")
 
 
 # Safe defaults, applied only when the field is empty. voice_call_enabled is deliberately NOT set (stays off).

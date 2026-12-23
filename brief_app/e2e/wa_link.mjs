@@ -30,7 +30,7 @@ async function session(scheme, flagOn = true) {
   await page.route("**/*chairman.get_brief*", (rt) => json(rt, real));
   await page.route("**/*chairman_wa_onboard.status", (rt) => json(rt, {
     enabled: true, state: linked ? "Active" : "None", number_masked: linked ? "+97 •••• 4567" : "",
-    verified_on: "", business_number: "971500000000", consent_text: "I agree that URY may send my daily brief summaries and answers to this WhatsApp number. Only figures my account can already see are shared. I can send STOP or unlink here at any time.", consent_text_version: "v1",
+    verified_on: "", business_number: "971500000000", consent_text: "I agree that SmartServe may send my daily brief summaries and answers to this WhatsApp number. Only figures my account can already see are shared. I can send STOP or unlink here at any time.", consent_text_version: "v1",
   }));
   await page.route("**/*chairman_wa_onboard.start_link", (rt) => {
     calls.start.push(JSON.parse(rt.request().postData() || "{}"));
@@ -55,7 +55,7 @@ for (const scheme of ["light", "dark"]) {
   await page.getByRole("button", { name: "WhatsApp", exact: true }).click();
   await page.waitForSelector("#wa-number");
   const get = page.getByRole("button", { name: "Get my code" });
-  check(`[${scheme}] consent text shown with version`, /agree that URY may send/.test(await page.locator(".sheet").innerText()) && /v1/.test(await page.locator(".sheet").innerText()));
+  check(`[${scheme}] consent text shown with version`, /agree that SmartServe may send/.test(await page.locator(".sheet").innerText()) && /v1/.test(await page.locator(".sheet").innerText()));
   check(`[${scheme}] Get code disabled before number + consent`, await get.isDisabled());
   await page.fill("#wa-number", "+971 50 123 4567");
   check(`[${scheme}] still disabled without consent`, await get.isDisabled());

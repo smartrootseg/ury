@@ -2,7 +2,7 @@
   <header class="sticky top-0 z-40 bg-[var(--panel)] min-h-12 py-2 px-4 md:px-6 flex flex-wrap gap-2 justify-between items-center border-b border-[var(--hair)]">
     <router-link to="/" class="flex items-center cursor-pointer">
       <img :src="imagePath" alt="" class="size-8 shrink-0 object-contain me-2" />
-      <span class="ps-2 text-sm font-semibold">SmartServe Kitchen Display</span>
+      <span class="ps-2 text-sm font-semibold">{{ __('SmartServe Kitchen Display') }}</span>
     </router-link>
     <div class="flex items-center gap-3">
       <template v-if="$route.name === 'Home'">

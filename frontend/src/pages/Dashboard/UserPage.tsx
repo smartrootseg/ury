@@ -295,7 +295,7 @@ export const UserPage: React.FC = () => {
                         {getDisplayRoles(row).map((r) => (
                           <Badge key={r} variant="outline" className="border-primary/20 bg-primary/10 text-primary text-[10px]">
                             <ShieldCheck className="w-3 h-3 me-1" />
-                            {r}
+                            {__(r.replace(/^URY /, 'SmartServe '))}
                           </Badge>
                         ))}
                       </div>
@@ -360,7 +360,7 @@ export const UserPage: React.FC = () => {
             <MultiSelect
               id="user-roles"
               values={newUser.roles}
-              options={allRoles.map(r => ({ value: r.name, label: r.name }))}
+              options={allRoles.map(r => ({ value: r.name, label: __(r.name.replace(/^URY /, 'SmartServe ')) }))}
               placeholder={__('Select roles...')}
               onChange={(selectedRoles) => setNewUser({ ...newUser, roles: selectedRoles })}
             />

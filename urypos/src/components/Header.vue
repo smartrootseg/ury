@@ -15,7 +15,7 @@
               this.tabClick.isLoginPage
             "
           >
-            <a href="/urypos/Table" class="flex-shrink-0">
+            <a href="/urypos/Table" class="flex shrink-0 items-center">
               <img :src="imagePath" alt="" class="size-8 shrink-0 object-contain" />
               <span class="ps-2 text-sm font-semibold">SmartServe POS</span>
             </a>
