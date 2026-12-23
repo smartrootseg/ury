@@ -20,7 +20,7 @@
     "checking_pos_status": "Vérification de l'état de la POS...",
     "cancelling": "Annulation en cours...",
     "confirm_cancel": "Confirmer l'annulation",
-    "loading_ury_pos": "Chargement de URY POS...",
+    "loading_ury_pos": "Chargement de SmartServe POS...",
     "please_wait_setup": "Veuillez patienter pendant que nous préparons tout"
   },
   "header": {
@@ -426,7 +426,7 @@
     "incomplete_error": "Chaque élément doit être marqué PASS ou FAIL avant de terminer la checklist."
   },
   "login": {
-    "title": "URY Serve",
+    "title": "SmartServe Staff",
     "username": "Nom d'utilisateur ou email",
     "password": "Mot de passe",
     "login": "Connexion",

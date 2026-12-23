@@ -187,7 +187,7 @@ def guard_brief_only_session(*args, **kwargs):
 	request = getattr(frappe.local, "request", None)
 	if request is None or is_path_allowed(request.path):
 		return
-	raise frappe.PermissionError("This session is limited to the Owner Brief.")
+	raise frappe.PermissionError("This session is limited to SmartServe Brief.")
 
 
 try:  # frappe is absent in the pure unit-test environment

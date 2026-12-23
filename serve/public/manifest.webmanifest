@@ -1,8 +1,8 @@
 {
   "id": "/ury/serve/",
-  "name": "URY Serve",
-  "short_name": "Serve",
-  "description": "Staff order-taking for URY restaurants",
+  "name": "SmartServe Staff",
+  "short_name": "SmartServe Staff",
+  "description": "Staff order-taking for restaurants",
   "start_url": "/ury/serve/",
   "scope": "/ury/serve/",
   "display": "standalone",

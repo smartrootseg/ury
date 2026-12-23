@@ -1,0 +1,163 @@
+"Actively scopes KOT (kitchen order ticket) visibility to this unit's chef. Distinct from 'Department Manager' on URY Production Department, which is informational only and not currently enforced by any access logic.","Actively scopes KOT (kitchen order ticket) visibility to this unit's chef. Distinct from 'Department Manager' on SmartServe Production Department, which is informational only and not currently enforced by any access logic."
+"Are you sure you want to permanently delete ""{0}"" ({1})? This will delete the item from ERPNext and URY.","Are you sure you want to permanently delete ""{0}"" ({1})? This will delete the item from ERPNext and SmartServe."
+Available for selling in URY POS & Sales Invoices,Available for selling in SmartServe POS & Sales Invoices
+Bill printer and KOT kitchen printer configuration are loaded automatically from POS Profile events and URY Printer Mappings.,Bill printer and KOT kitchen printer configuration are loaded automatically from POS Profile events and SmartServe Printer Mappings.
+Controls whether the AI assistant (floating chat widget / ask bar) renders at all for users on the URY dashboard.,Controls whether the AI assistant (floating chat widget / ask bar) renders at all for users on the SmartServe dashboard.
+Enable discount feature in URY POS,Enable discount feature in SmartServe POS
+Generate URY Demo Data,Generate SmartServe Demo Data
+"Hard: block order placement once plan_remaining hits 0. Soft: allow the order, over-plan status is computable from committed_qty + fulfilled_qty > qty. Alert: allow the order and notify branch-scoped Production Manager/URY Manager recipients when the plan is exceeded.","Hard: block order placement once plan_remaining hits 0. Soft: allow the order, over-plan status is computable from committed_qty + fulfilled_qty > qty. Alert: allow the order and notify branch-scoped Production Manager/SmartServe Manager recipients when the plan is exceeded."
+"If checked, we will create URY demo data for you to explore the system. This demo data can be erased later.","If checked, we will create SmartServe demo data for you to explore the system. This demo data can be erased later."
+"Informational: the person responsible for this department. Not currently enforced as an access or report-scoping control by any code. Distinct from 'Lead Chef' on URY Production Unit, which does actively scope KOT visibility to the unit's chef.","Informational: the person responsible for this department. Not currently enforced as an access or report-scoping control by any code. Distinct from 'Lead Chef' on SmartServe Production Unit, which does actively scope KOT visibility to the unit's chef."
+Missing URY Report Settings,Missing SmartServe Report Settings
+No URY Fulfilment Record found for {0},No SmartServe Fulfilment Record found for {0}
+No URY Restaurant configured for this branch — set one up first,No SmartServe Restaurant configured for this branch — set one up first
+"No URY Restaurant linked to this branch, so room/menu assignment isn't available yet.","No SmartServe Restaurant linked to this branch, so room/menu assignment isn't available yet."
+No URY Restaurant linked to this branch.,No SmartServe Restaurant linked to this branch.
+No company found for URY demo data,No company found for SmartServe demo data
+"No purchase records in this range — Purchase Invoices are created via standard ERPNext Desk, not a URY-specific workflow, so this may legitimately be sparse.","No purchase records in this range — Purchase Invoices are created via standard ERPNext Desk, not a SmartServe-specific workflow, so this may legitimately be sparse."
+"Partial cancellation for KOT {0} requires item-level execution state, which does not exist yet (URY KOT Execution is KOT-level only, per V3-53's documented scope decision). Failing closed rather than guessing or applying an all-or-nothing cancellation across mixed started/not-started items.","Partial cancellation for KOT {0} requires item-level execution state, which does not exist yet (SmartServe KOT Execution is KOT-level only, per V3-53's documented scope decision). Failing closed rather than guessing or applying an all-or-nothing cancellation across mixed started/not-started items."
+Please set up URY Report Settings for the selected branch: <strong>{0}</strong>,Please set up SmartServe Report Settings for the selected branch: <strong>{0}</strong>
+Reverse link to the URY Sales Plan this Production Plan was created from. Source of truth for open-or-create.,Reverse link to the SmartServe Sales Plan this Production Plan was created from. Source of truth for open-or-create.
+Show Item Image In URY Pos,Show Item Image In SmartServe Pos
+"Stock posting for this item is handled by Native POS in this branch's current mode (POS Stock Authority V2 is not enabled), so fulfilment posting cannot also post a Stock Entry for it. Enable 'POS Stock Authority V2 Enabled' in URY Feature Flags for this branch before fulfilment posting can be authoritative.","Stock posting for this item is handled by Native POS in this branch's current mode (POS Stock Authority V2 is not enabled), so fulfilment posting cannot also post a Stock Entry for it. Enable 'POS Stock Authority V2 Enabled' in SmartServe Feature Flags for this branch before fulfilment posting can be authoritative."
+"This is the authorized quantity and is not editable here. If the actual quantity physically issued differs, record it on the URY Yield Check document in the Desk.","This is the authorized quantity and is not editable here. If the actual quantity physically issued differs, record it on the SmartServe Yield Check document in the Desk."
+"Tier gate 1. When on, URY reconciles order reservations at sync_order and availability subtracts reservations. No stock-ledger change of any kind. Prerequisite for the other two gates.","Tier gate 1. When on, SmartServe reconciles order reservations at sync_order and availability subtracts reservations. No stock-ledger change of any kind. Prerequisite for the other two gates."
+"Track-Item N2: URY department for this Production Plan Item, populated by the Sales Plan -> Production Plan adapter (ury.ury.api.ury_production_plan_adapter).","Track-Item N2: SmartServe department for this Production Plan Item, populated by the Sales Plan -> Production Plan adapter (ury.ury.api.ury_production_plan_adapter)."
+Track-Item N4: links a URY KOT Item to the Work Order created for it at KOT time (ury.ury.api.ury_mto_work_order_service).,Track-Item N4: links a SmartServe KOT Item to the Work Order created for it at KOT time (ury.ury.api.ury_mto_work_order_service).
+URY,SmartServe
+URY AI Insights,SmartServe AI Insights
+URY AI Settings,SmartServe AI Settings
+URY Admin,SmartServe Admin
+URY Analytics Branch Manager,SmartServe Analytics Branch Manager
+URY Analytics Finance,SmartServe Analytics Finance
+URY Analytics Kitchen,SmartServe Analytics Kitchen
+URY Analytics Menu,SmartServe Analytics Menu
+URY Analytics Owner,SmartServe Analytics Owner
+URY Analytics Quality,SmartServe Analytics Quality
+URY Average Bill Today,SmartServe Average Bill Today
+URY Batch Request,SmartServe Batch Request
+URY Bills Today,SmartServe Bills Today
+URY Branch Operating Exception,SmartServe Branch Operating Exception
+URY Branch Operating Schedule,SmartServe Branch Operating Schedule
+URY Branch Service Window,SmartServe Branch Service Window
+URY Branch Stock Policy,SmartServe Branch Stock Policy
+URY Brief,SmartServe Brief
+URY Cancelled Bills Today,SmartServe Cancelled Bills Today
+URY Captain,SmartServe Captain
+URY Captain / Waiter,SmartServe Captain / Waiter
+URY Cashier,SmartServe Cashier
+URY Chairman Assistant,SmartServe Brief Assistant
+URY Chairman Settings,SmartServe Chairman Settings
+URY Checklist Item,SmartServe Checklist Item
+URY Checklist Log Item,SmartServe Checklist Log Item
+URY Commission Rule,SmartServe Commission Rule
+URY Commission Settings,SmartServe Commission Settings
+URY Commission Tier,SmartServe Commission Tier
+URY Console,SmartServe Console
+URY Control,SmartServe Control
+URY Cost Of Goods,SmartServe Cost Of Goods
+URY Cost Variance Snapshot,SmartServe Cost Variance Snapshot
+URY Daily P and L,SmartServe Daily P and L
+URY Dashboard Assistant,SmartServe Dashboard Assistant
+URY Department Warehouse,SmartServe Department Warehouse
+URY Execution Attempt,SmartServe Execution Attempt
+URY Execution Heartbeat,SmartServe Execution Heartbeat
+URY Execution Job ID,SmartServe Execution Job ID
+URY Execution Step,SmartServe Execution Step
+URY Failed Yield Checks,SmartServe Failed Yield Checks
+URY Feature Flags,SmartServe Feature Flags
+URY Finance,SmartServe Finance
+URY Fixed Expenses,SmartServe Fixed Expenses
+URY Fulfilment Posting Intent,SmartServe Fulfilment Posting Intent
+URY Fulfilment Record,SmartServe Fulfilment Record
+URY HR and Shifts,SmartServe HR and Shifts
+URY Home,SmartServe Home
+URY Insight,SmartServe Insight
+URY Insight {0} not found,SmartServe Insight {0} not found
+URY Insights,SmartServe Insights
+URY Issue Authorization,SmartServe Issue Authorization
+URY Item Production Configuration,SmartServe Item Production Configuration
+URY Job Card Time Log,SmartServe Job Card Time Log
+URY KOT,SmartServe KOT
+URY KOT Error Log,SmartServe KOT Error Log
+URY KOT Execution,SmartServe KOT Execution
+URY KOT Item Execution,SmartServe KOT Item Execution
+URY KOT Items,SmartServe KOT Items
+URY KOT Naming Series,SmartServe KOT Naming Series
+URY Last Aggregator Invoice,SmartServe Last Aggregator Invoice
+URY Last Invoice,SmartServe Last Invoice
+URY Logo,SmartServe Logo
+URY Manager,SmartServe Manager
+URY Manager may only view profitability for their assigned branch ({0}),SmartServe Manager may only view profitability for their assigned branch ({0})
+URY Materials,SmartServe Materials
+URY Menu,SmartServe Menu
+URY Menu Course,SmartServe Menu Course
+URY Menu Item,SmartServe Menu Item
+URY Merged POS Invoice Detail,SmartServe Merged POS Invoice Detail
+URY Net Sales Today,SmartServe Net Sales Today
+URY No Work Order,SmartServe No Work Order
+URY Notification Recipient,SmartServe Notification Recipient
+URY Observe,SmartServe Observe
+URY Open KOTs,SmartServe Open KOTs
+URY Operate,SmartServe Operate
+URY Order,SmartServe Order
+URY Order Item,SmartServe Order Item
+URY Order Number,SmartServe Order Number
+URY Ordering Device,SmartServe Ordering Device
+URY Ordering Session,SmartServe Ordering Session
+URY Owner,SmartServe Owner
+URY P and L Breakup,SmartServe P and L Breakup
+URY P and L Materials,SmartServe P and L Materials
+URY POS,SmartServe POS
+URY POS Checklist Log,SmartServe POS Checklist Log
+URY POS Configurations,SmartServe POS Configurations
+URY Payment Terminal,SmartServe Payment Terminal
+URY Payment Terminal Transaction,SmartServe Payment Terminal Transaction
+URY Plan,SmartServe Plan
+URY Posting Intent,SmartServe Posting Intent
+URY Print Job,SmartServe Print Job
+URY Printer Settings,SmartServe Printer Settings
+URY Production Department,SmartServe Production Department
+URY Production Item Groups,SmartServe Production Item Groups
+URY Production Result,SmartServe Production Result
+URY Production Settings,SmartServe Production Settings
+"URY Production Settings: Store Warehouse is not configured. Store availability cannot be read, and the Purchase requirement cannot be computed, until it is.","SmartServe Production Settings: Store Warehouse is not configured. Store availability cannot be read, and the Purchase requirement cannot be computed, until it is."
+URY Production Settings: Store Warehouse is not configured. Store stock cannot be read or transferred until it is.,SmartServe Production Settings: Store Warehouse is not configured. Store stock cannot be read or transferred until it is.
+URY Production Settings: Store Warehouse is not configured. The Purchase requirement is known but the Material Request cannot be created.,SmartServe Production Settings: Store Warehouse is not configured. The Purchase requirement is known but the Material Request cannot be created.
+URY Production Started At,SmartServe Production Started At
+URY Production State,SmartServe Production State
+URY Production Unit,SmartServe Production Unit
+URY Production Unit Employee,SmartServe Production Unit Employee
+URY Purchasing,SmartServe Purchasing
+URY Report Settings,SmartServe Report Settings
+URY Reports,SmartServe Reports
+URY Restaurant,SmartServe Restaurant
+URY Restaurant Manager,SmartServe Restaurant Manager
+URY Room,SmartServe Room
+URY Sales Plan,SmartServe Sales Plan
+URY Sales Plan Controller,SmartServe Sales Plan Controller
+URY Sales Plan Item,SmartServe Sales Plan Item
+URY Sales Target,SmartServe Sales Target
+URY Sales Today,SmartServe Sales Today
+URY Self Ordering Profile,SmartServe Self Ordering Profile
+URY Service Request,SmartServe Service Request
+URY Setup,SmartServe Setup
+URY Staff and Shifts,SmartServe Staff and Shifts
+URY Stock Movement,SmartServe Stock Movement
+URY Stock Reservation,SmartServe Stock Reservation
+URY Table,SmartServe Table
+URY Table Reservation,SmartServe Table Reservation
+URY Unsettled Bills,SmartServe Unsettled Bills
+URY User,SmartServe User
+URY Variable Expenses,SmartServe Variable Expenses
+URY Wastage,SmartServe Wastage
+URY Wastage Today,SmartServe Wastage Today
+URY Work Order,SmartServe Work Order
+URY Yield Check,SmartServe Yield Check
+URY pos restrictions,SmartServe pos restrictions
+"Users assigned this role will function as cashiers in URY POS, responsible for managing billing transactions.","Users assigned this role will function as cashiers in SmartServe POS, responsible for managing billing transactions."
+Validate URY Daily P&L,Validate SmartServe Daily P&L
+Validate URY Wastage,Validate SmartServe Wastage
+You need the URY Manager role to access this section.,You need the SmartServe Manager role to access this section.
+"cancel_partial requires item_states describing per-item execution state, which URY KOT Execution does not yet track (KOT-level only, per V3-53's documented scope decision); partial cancellation cannot be safely applied for KOT {0}","cancel_partial requires item_states describing per-item execution state, which SmartServe KOT Execution does not yet track (KOT-level only, per V3-53's documented scope decision); partial cancellation cannot be safely applied for KOT {0}"
+{0} has no linked URY Sales Plan; it is not a department production plan.,{0} has no linked SmartServe Sales Plan; it is not a department production plan.

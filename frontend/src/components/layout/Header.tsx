@@ -12,7 +12,6 @@ import {
 import { useCompanyContext } from '../../context/CompanyContext';
 import { Breadcrumbs } from './Breadcrumbs';
 import { useDeskPermission } from '../DeskLink';
-import uryLogo from '../../../Public/URY-bg.png';
 import { buttonVariants, messageToPlainText } from '@ury/ui';
 import AskBar from '../chat/AskBar';
 import {
@@ -220,7 +219,8 @@ export const Header: React.FC = () => {
             }}
             className="flex items-center gap-3 group shrink-0"
           >
-            <img src={uryLogo} alt={__('URY Logo')} className="h-8 w-auto" />
+            <img src="/assets/ury/smartserve/mark.webp" alt="SmartServe logo" className="size-8 shrink-0 object-contain" />
+            <span aria-hidden="true" className="hidden font-semibold sm:inline">SmartServe</span>
           </a>
           <div className="hidden sm:block h-4 w-px bg-border shrink-0" />
           <Breadcrumbs />
@@ -436,6 +436,16 @@ export const Header: React.FC = () => {
                       <span>{__('Switch to Desk')}</span>
                     </button>
                   )}
+
+                  <a
+                    href="https://github.com/smartrootseg/ury"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex items-center gap-3 px-4 py-2 text-sm text-foreground hover:bg-muted transition-colors"
+                  >
+                    <ExternalLink className="w-4 h-4" />
+                    <span>{__('Source code')}</span>
+                  </a>
 
                   <button
                     onClick={handleLogout}

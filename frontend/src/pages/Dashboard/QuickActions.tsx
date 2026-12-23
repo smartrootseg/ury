@@ -448,9 +448,9 @@ export const QuickActions: React.FC = () => {
                 value={userForm.role}
                 onChange={(_, value) => setUserForm({ ...userForm, role: value })}
                 options={[
-                  { value: 'URY Cashier', label: __('URY Cashier') },
-                  { value: 'URY Captain', label: __('URY Captain / Waiter') },
-                  { value: 'URY Manager', label: __('URY Restaurant Manager') },
+                  { value: 'URY Cashier', label: __('SmartServe Cashier') },
+                  { value: 'URY Captain', label: __('SmartServe Captain / Waiter') },
+                  { value: 'URY Manager', label: __('SmartServe Restaurant Manager') },
                   { value: 'URY Kitchen User', label: __('Kitchen Display User') },
                 ]}
               />

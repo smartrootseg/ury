@@ -43,7 +43,7 @@ vi.mock("@ury/core", () => ({
   getLoggedUser: () => "admin@urypos.com",
   getUserRoles: () => ["System Manager"],
   withReturnContext: (path: string) => path,
-  appLabelForPath: () => "URY",
+  appLabelForPath: () => "SmartServe",
   DESK_RETURN_STORAGE_KEY: "ury:desk_return_to",
 }));
 
@@ -68,28 +68,28 @@ describe("Header (/ury)", () => {
     vi.clearAllMocks();
   });
 
-  it("renders URY logo linking to /desk", () => {
+  it("renders SmartServe logo linking to /desk", () => {
     render(
       <BrowserRouter>
         <Header />
       </BrowserRouter>
     );
 
-    const logo = screen.getByAltText("URY Logo");
+    const logo = screen.getByAltText("SmartServe logo");
     expect(logo).toBeInTheDocument();
 
     const logoLink = logo.closest("a");
     expect(logoLink).toHaveAttribute("href", "/desk");
   });
 
-  it("sets return context in sessionStorage when URY logo is clicked", async () => {
+  it("sets return context in sessionStorage when SmartServe logo is clicked", async () => {
     render(
       <BrowserRouter>
         <Header />
       </BrowserRouter>
     );
 
-    const logo = screen.getByAltText("URY Logo");
+    const logo = screen.getByAltText("SmartServe logo");
     const logoLink = logo.closest("a");
     expect(logoLink).not.toBeNull();
 
@@ -99,6 +99,6 @@ describe("Header (/ury)", () => {
     const stored = sessionStorage.getItem("ury:desk_return_to");
     expect(stored).not.toBeNull();
     const parsed = JSON.parse(stored!);
-    expect(parsed.label).toBe("URY");
+    expect(parsed.label).toBe("SmartServe");
   });
 });

@@ -12,6 +12,7 @@ button{font:inherit;letter-spacing:inherit}
 
 /* Top bar (chat shell) */
 .topbar{display:flex;align-items:center;height:3.5rem;flex:0 0 auto;padding:0 8px 0 16px;border-bottom:1px solid hsl(var(--border));background:hsl(var(--background));box-sizing:border-box}
+.topbar-brand{flex:0 0 auto;margin-inline-end:8px;border-radius:7px}
 .topbar-title{flex:1 1 auto;min-width:0}
 .topbar h1{margin:0;font-size:17px;line-height:22px;font-weight:600;letter-spacing:-.01em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .topbar-sub{margin:0;font-size:12px;line-height:16px;color:hsl(var(--muted-foreground));overflow:hidden;text-overflow:ellipsis;white-space:nowrap}

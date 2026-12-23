@@ -27,7 +27,7 @@
     "checking_pos_status": "جاري التحقق من حالة نقطة البيع...",
     "cancelling": "جاري الإلغاء...",
     "confirm_cancel": "تأكيد الإلغاء",
-    "loading_ury_pos": "جاري تحميل URY POS...",
+    "loading_ury_pos": "جاري تحميل SmartServe POS...",
     "please_wait_setup": "يرجى الانتظار بينما نقوم بضبط الأشياء..."
   },
   "header": {
@@ -269,7 +269,7 @@
     "incomplete_error": "يجب تحديد PASS أو FAIL لكل عنصر قبل إكمال القائمة."
   },
   "login": {
-    "title": "URY Serve",
+    "title": "SmartServe Staff",
     "username": "اسم المستخدم أو البريد الإلكتروني",
     "password": "كلمة المرور",
     "login": "تسجيل الدخول",

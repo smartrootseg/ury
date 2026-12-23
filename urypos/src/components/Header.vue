@@ -15,8 +15,9 @@
               this.tabClick.isLoginPage
             "
           >
-            <a href="/urypos/Table" class="flex-shrink-0">
-              <img :src="imagePath" alt="URY POS logo" class="w-32 lg:w-44" />
+            <a href="/urypos/Table" class="flex shrink-0 items-center">
+              <img :src="imagePath" alt="" class="size-8 shrink-0 object-contain" />
+              <span class="ps-2 text-sm font-semibold">SmartServe POS</span>
             </a>
           </template>
           <template v-else>
@@ -101,7 +102,6 @@
 import { useAuthStore } from "@/stores/Auth.js";
 import { posOpening } from "@/stores/posOpening.js";
 import { posClosing } from "@/stores/posClosing.js";
-import uriPosImage from "@/assets/logos/URY_POS.jpg";
 import { tabFunctions } from "@/stores/bottomTabs.js";
 import { useTableStore } from "@/stores/Table.js";
 
@@ -118,7 +118,7 @@ export default {
   },
   data() {
     return {
-      imagePath: uriPosImage,
+      imagePath: "/assets/ury/smartserve/mark.webp",
     };
   },
   methods: {

@@ -139,10 +139,11 @@ const Header = () => {
             className="flex items-center gap-3"
           >
             <img
-              src="/assets/ury/pos/ury_pos.png"
-              alt="URY POS"
-              className="h-8 w-auto"
+              src="/assets/ury/smartserve/mark.webp"
+              alt="SmartServe POS"
+              className="size-8 shrink-0 object-contain"
             />
+            <span aria-hidden="true" className="hidden whitespace-nowrap text-sm font-semibold sm:inline">SmartServe POS</span>
           </a>
         </div>
 

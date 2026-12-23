@@ -20,7 +20,7 @@
     "checking_pos_status": "Verificando estado del POS...",
     "cancelling": "Cancelando...",
     "confirm_cancel": "Confirmar cancelación",
-    "loading_ury_pos": "Cargando URY POS...",
+    "loading_ury_pos": "Cargando SmartServe POS...",
     "please_wait_setup": "Espera mientras configuramos todo"
   },
   "header": {
@@ -450,7 +450,7 @@
     "session_opened_success": "Sesión de POS abierta"
   },
   "login": {
-    "title": "URY Serve",
+    "title": "SmartServe Staff",
     "username": "Usuario o correo",
     "password": "Contraseña",
     "login": "Iniciar sesión",
