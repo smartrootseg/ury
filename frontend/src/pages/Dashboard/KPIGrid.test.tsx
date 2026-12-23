@@ -70,10 +70,10 @@ describe('KPIGrid', () => {
     expect(screen.getByText('8 / 12')).toBeInTheDocument();
   });
 
-  it('renders navigation links to POS and Mosaic', () => {
+  it('renders navigation links to POS and Kitchen Display', () => {
     render(<KPIGrid summary={mockSummary} loading={false} />);
     expect(screen.getByText('POS')).toBeInTheDocument();
-    expect(screen.getByText('Mosaic')).toBeInTheDocument();
+    expect(screen.getByText('Kitchen Display')).toBeInTheDocument();
   });
 
   it('handles null summary gracefully', () => {

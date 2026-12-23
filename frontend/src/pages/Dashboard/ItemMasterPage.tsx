@@ -1183,7 +1183,7 @@ export const ItemMasterPage: React.FC = () => {
                   {__('Is Sales Item')}
                 </label>
                 <p className="text-[11px] text-muted-foreground">
-                  {__('Available for selling in URY POS & Sales Invoices')}
+                  {__('Available for selling in SmartServe POS & Sales Invoices')}
                 </p>
               </div>
               <Switch

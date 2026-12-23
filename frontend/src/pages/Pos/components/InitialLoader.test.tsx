@@ -6,7 +6,7 @@ vi.mock("../i18n", () => ({
   t: (key: string) => {
     const translations: Record<string, string> = {
       "common.loading": "Loading",
-      "common.loading_ury_pos": "Loading URY POS",
+      "common.loading_ury_pos": "Loading SmartServe POS",
       "common.please_wait_setup": "Please wait while we set up your POS",
     };
     return translations[key] || key;
@@ -16,7 +16,7 @@ vi.mock("../i18n", () => ({
 describe("InitialLoader", () => {
   it("renders with correct text content", () => {
     render(<InitialLoader />);
-    expect(screen.getByText("Loading URY POS")).toBeInTheDocument();
+    expect(screen.getByText("Loading SmartServe POS")).toBeInTheDocument();
     expect(screen.getByText("Please wait while we set up your POS")).toBeInTheDocument();
   });
 

@@ -42,6 +42,7 @@ const LoginScreen: React.FC = () => {
         <div className="bg-white rounded-2xl shadow-xl border border-gray-100 p-6 sm:p-8 space-y-6">
           {/* Header */}
           <div className="text-center space-y-2">
+            <img src="/assets/ury/smartserve/logo.webp" alt="" className="mx-auto w-36 rounded-lg" />
             <h1 className="text-2xl font-bold tracking-tight text-gray-900">
               {t('login.title')}
             </h1>

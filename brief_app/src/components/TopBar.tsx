@@ -43,6 +43,7 @@ export default function TopBar({ title, subtitle, initials, onSettings, onInstal
 
   return (
     <header className="topbar">
+      <img className="topbar-brand" src="/assets/ury/brief/icons/apple-touch-icon.png" alt="SmartServe" width="32" height="32" />
       <div className="topbar-title">
         <h1 dir="auto">{title}</h1>
         {subtitle ? <p className="topbar-sub">{subtitle}</p> : null}

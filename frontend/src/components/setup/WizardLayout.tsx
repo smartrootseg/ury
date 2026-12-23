@@ -1,7 +1,6 @@
 import { ReactNode } from 'react';
 import { Button, Card, Page } from '@ury/ui';
 import { Check } from 'lucide-react';
-import uryLogo from '../../../Public/photo_2026-08-19_13-24-09.jpg';
 import { __ } from '../../i18n';
 
 interface WizardLayoutProps {
@@ -39,7 +38,8 @@ export function WizardLayout({
       <header className="w-full border-b border-border bg-background">
         <div className={`${SHELL} h-12 flex items-center justify-between gap-4`}>
           <div className="flex items-center gap-4 min-w-0">
-            <img src={uryLogo} alt={__('URY Logo')} className="h-8 w-auto shrink-0" />
+            <img src="/assets/ury/smartserve/mark.webp" alt="" className="size-8 shrink-0 object-contain" />
+            <span className="font-semibold">SmartServe</span>
             <div className="hidden sm:block h-4 w-px bg-border shrink-0" />
             <span className="text-sm font-semibold text-foreground truncate">{__("Let's get your restaurant ready")}</span>
           </div>

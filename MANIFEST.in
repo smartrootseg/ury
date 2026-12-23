@@ -14,5 +14,6 @@ recursive-include ury *.md
 recursive-include ury *.png
 recursive-include ury *.py
 recursive-include ury *.svg
+recursive-include ury *.webp
 recursive-include ury *.txt
 recursive-exclude ury *.pyc

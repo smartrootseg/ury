@@ -7,7 +7,7 @@ vi.mock("../i18n", () => ({
   t: (key: string) => {
     const translations: Record<string, string> = {
       "common.loading": "Loading",
-      "common.loading_ury_pos": "Loading URY POS",
+      "common.loading_ury_pos": "Loading SmartServe POS",
       "common.please_wait_setup": "Please wait while we set up your session",
     };
     return translations[key] || key;
@@ -29,7 +29,7 @@ describe("InitialLoader", () => {
 
   it("displays the loading message", () => {
     render(<InitialLoader />);
-    expect(screen.getByText("Loading URY POS")).toBeInTheDocument();
+    expect(screen.getByText("Loading SmartServe POS")).toBeInTheDocument();
   });
 
   it("displays the wait message", () => {

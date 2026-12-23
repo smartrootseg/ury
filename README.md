@@ -1,5 +1,9 @@
 
-# URY - Open Source Restaurant Management System
+# SmartServe
+
+SmartServe is Smart Roots' restaurant operations system for ERPNext 16, built on [URY](https://github.com/ury-erp/ury) by Tridz Technologies. The project is distributed under the [GNU Affero General Public License v3](LICENSE).
+
+## URY upstream overview
 
 URY is an open source ERP designed to simplify and streamline restaurant operations. It is built on top of  world's best free and open source ERP, ERPNext.
 

@@ -73,7 +73,7 @@ describe("Header", () => {
         <Header />
       </BrowserRouter>
     );
-    const logoLink = screen.getByAltText("URY POS").closest("a");
+    const logoLink = screen.getByAltText("SmartServe POS").closest("a");
     expect(logoLink).toHaveAttribute("href", "/desk");
   });
 });

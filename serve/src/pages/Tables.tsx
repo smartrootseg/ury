@@ -394,7 +394,10 @@ export default function TablesPage() {
     <div className="flex min-h-screen flex-col bg-gray-50">
       <div className="sticky top-0 z-10 border-b border-border bg-white p-3">
         <div className="flex items-center justify-between gap-2">
-          <h1 className="text-lg font-bold text-gray-900">Tables</h1>
+          <div className="flex items-center gap-2">
+            <img src="/assets/ury/smartserve/mark.webp" alt="SmartServe" className="size-8 shrink-0 object-contain" />
+            <h1 className="text-lg font-bold text-gray-900">Tables</h1>
+          </div>
           <div className="flex items-center gap-1">
             {currentUser && context?.pos_profile?.name && (
               <OperationalTools

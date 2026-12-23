@@ -1,8 +1,8 @@
 {
   "id": "/ury/brief/",
-  "name": "URY Brief",
-  "short_name": "Brief",
-  "description": "Daily executive brief for URY restaurants",
+  "name": "SmartServe Brief",
+  "short_name": "SmartServe Brief",
+  "description": "Daily executive brief for restaurant owners and managers",
   "start_url": "/ury/brief/",
   "scope": "/ury/brief/",
   "display": "standalone",

@@ -88,7 +88,7 @@ describe("Header", () => {
       </BrowserRouter>
     );
 
-    expect(screen.getByAltText("URY POS")).toBeInTheDocument();
+    expect(screen.getByAltText("SmartServe POS")).toBeInTheDocument();
   });
 
   it("renders the search bar with appropriate placeholder", () => {
@@ -185,7 +185,7 @@ describe("Header", () => {
       </BrowserRouter>
     );
 
-    const logoLink = screen.getByAltText("URY POS").closest("a");
+    const logoLink = screen.getByAltText("SmartServe POS").closest("a");
     expect(logoLink).toHaveAttribute("href", "/desk");
   });
 
@@ -196,7 +196,7 @@ describe("Header", () => {
       </BrowserRouter>
     );
 
-    const logoLink = screen.getByAltText("URY POS").closest("a");
+    const logoLink = screen.getByAltText("SmartServe POS").closest("a");
     expect(logoLink).not.toBeNull();
     logoLink?.addEventListener("click", (e) => e.preventDefault());
     await userEvent.click(logoLink!);
